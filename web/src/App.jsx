@@ -9,9 +9,14 @@ import VerifyMark from "./components/VerifyMark.jsx";
 import ReturnLink from "./return-link/ReturnLink.jsx";
 import RunTab from "./tabs/RunTab.jsx";
 import TopMenu from "./top-menu/TopMenu.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
 export const TABS = [["run", "Run"], ["wire", "Wire"]];
-export const FALLBACK_BANNER = "MOCK mode. SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network.";
+// The Real-or-mock modal's lines (the old banner's facts, minus the leading "MOCK mode." / "REAL mode:" the modal's big word now says).
+export const MODE_LINES = {
+  mock: "SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network. Tokens are mock and labelled.",
+  real: "Every step runs against YOUR PingOne tenant with the owner's Worker credentials. Tokens are shown because you own the run; the model never receives one. The Worker secret is a hash only.",
+};
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };
 const tabFromHash = () => { const id = window.location.hash.replace(/^#\/?/, "").split("?")[0]; return TABS.some(([t]) => t === id) ? id : "run"; };
@@ -77,16 +82,17 @@ export default function App() {
     setAnnounce("Agent client revoked. Run again to see the refusal at step 2.");
   }, []);
 
-  const banner = info?.banner ?? FALLBACK_BANNER;
+  // One element for both returns (same key), so the loading return and the loaded return never remount it. Until /api/info answers it reads MOCK.
+  const modeModal = <ModeModal key="mode-modal" mode={info?.source === "real" ? "real" : "mock"} lines={MODE_LINES} storageKey="obol-mode" />;
 
   if (loadError || !catalog) {
     return (
       <>
         <a className="skip" href="#main">Skip to content</a>
         <main className="page" id="main" tabIndex={-1}>
-          <p className="banner">{FALLBACK_BANNER}</p>
           {loadError ? <p className="alert" role="alert">Could not reach the lab server: {loadError}</p> : <p className="muted" role="status">Loading the delegation lab...</p>}
         </main>
+        {modeModal}
       </>
     );
   }
@@ -121,7 +127,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page" id="main" tabIndex={-1}>
-        <p className="banner" data-testid="banner">{banner}</p>
         <ReturnLink app="obo-lab" />
         {tab === "run"
           ? <RunTab catalog={catalog} run={run} busy={busy} error={error} onRun={onRun} onRevoke={onRevoke} source={info?.source} attempt={attempt} />
@@ -130,6 +135,7 @@ export default function App() {
       <footer><p className="muted small">Delegation, not impersonation: sub stays the person, act names the agent, aud and scope narrow. Tokens are one input to enforcement — the act claim is what the downstream checks.</p></footer>
       <div aria-live="polite" className="sr-only">{announce}</div>
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talk} />
+      {modeModal}
 
     </>
   );
