@@ -85,7 +85,7 @@ test('every mode-bearing surface says what is simulated and names the mode (plac
   assert.match(read('web/index.html'), /MOCK mode\. SIMULATED/);
   assert.match(read('server/src/app.js'), /MOCK mode\. SIMULATED/);
   assert.match(read('web/src/App.jsx'), /MODE_LINES = \{\s+mock: "SIMULATED: in-process mock issuer/);
-  assert.match(read('web/src/App.jsx'), /real: "Every step runs against YOUR PingOne tenant/);
+  assert.match(read('web/src/App.jsx'), /real: "The agent token and the token exchange run against YOUR PingOne tenant/);
 });
 
 test('hygiene: every host in every tracked text file is reserved, no keys or literal JWTs, no tenant-looking ids, no mermaid', () => {

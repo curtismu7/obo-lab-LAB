@@ -89,25 +89,27 @@ test("the page opens on a MOCK modal that says what is simulated; the old banner
   expect(screen.queryByTestId("mode-modal")).toBeNull();
 });
 
-test("while the lab loads or cannot be reached the modal still reads MOCK (the cautious label), in the same single element", async () => {
+test("while the lab loads or cannot be reached the modal shows nothing (no mode is claimed before /api/info answers)", async () => {
   const { getCatalog } = await import("../lib/api.js");
   getCatalog.mockRejectedValueOnce(new Error("down"));
   render(<App />);
   await screen.findByRole("alert");
-  expect(screen.getByTestId("mode-modal").dataset.mode).toBe("mock");
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/SIMULATED/);
+  expect(screen.queryByTestId("mode-modal")).toBeNull();
 });
 
-test("a Real lab shows MOCK until /api/info answers, then REAL with the Real line (tokens shown, model never sees one)", async () => {
+test("a Real lab shows no modal until /api/info answers, then REAL with the Real line (claims and hashes only, model never sees a token)", async () => {
   let release;
   getInfo.mockImplementationOnce(() => new Promise((r) => { release = () => r({ source: "real", realAvailable: true, banner: "B" }); }));
   render(<App />);
-  expect((await screen.findByTestId("mode-modal")).dataset.mode).toBe("mock");
+  await screen.findByText(/Loading the delegation lab/);
+  expect(screen.queryByTestId("mode-modal")).toBeNull();
   release();
   await waitFor(() => expect(screen.getByTestId("mode-modal").dataset.mode).toBe("real"));
   expect(screen.getByTestId("mode-modal")).toHaveTextContent(/REAL/);
   expect(screen.getByTestId("mode-modal")).toHaveTextContent(/YOUR PingOne tenant/);
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/the model never receives one/);
+  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/claims and sha256\/8 hashes only/);
+  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/the model never receives a token/);
+  expect(screen.getByTestId("mode-modal")).not.toHaveTextContent(/Tokens are shown/);
 });
 
 test("Wire tab: each token's claims go through the shared JsonPane (Form, then the exact JSON), no scroll cap", async () => {

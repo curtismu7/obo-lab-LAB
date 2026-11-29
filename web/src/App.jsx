@@ -12,10 +12,11 @@ import TopMenu from "./top-menu/TopMenu.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
 
 export const TABS = [["run", "Run"], ["wire", "Wire"]];
-// The Real-or-mock modal's lines (the old banner's facts, minus the leading "MOCK mode." / "REAL mode:" the modal's big word now says).
+// The Real-or-mock modal's lines. Real: only the agent token and the exchange (steps 2 and 3) hit the owner's PingOne tenant; the person token comes from the
+// owner's .env (the lab signs nobody in), the two downstream calls go to the owner's configured URL, and the page shows claims and sha256/8 hashes, never token bodies.
 export const MODE_LINES = {
   mock: "SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network. Tokens are mock and labelled.",
-  real: "Every step runs against YOUR PingOne tenant with the owner's Worker credentials. Tokens are shown because you own the run; the model never receives one. The Worker secret is a hash only.",
+  real: "The agent token and the token exchange run against YOUR PingOne tenant with the owner's Worker credentials, from a person token the owner set in .env (the lab signs nobody in); the two downstream calls go to the owner's configured URL. Token bodies stay on the server: the page shows claims and sha256/8 hashes only, and the model never receives a token.",
 };
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };
@@ -82,8 +83,8 @@ export default function App() {
     setAnnounce("Agent client revoked. Run again to see the refusal at step 2.");
   }, []);
 
-  // One element for both returns (same key), so the loading return and the loaded return never remount it. Until /api/info answers it reads MOCK.
-  const modeModal = <ModeModal key="mode-modal" mode={info?.source === "real" ? "real" : "mock"} lines={MODE_LINES} storageKey="obol-mode" />;
+  // One element for both returns (same key), so the loading return and the loaded return never remount it. Until /api/info answers it shows nothing (mode null).
+  const modeModal = <ModeModal key="mode-modal" mode={info ? (info.source === "real" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="obol-mode" />;
 
   if (loadError || !catalog) {
     return (
