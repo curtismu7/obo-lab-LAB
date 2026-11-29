@@ -12,30 +12,38 @@ const DEFAULT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const configFile = () => process.env.CUSTOMER_CONFIG || DEFAULT_FILE;
 
 export const DEFAULT_VERTICAL = 'airlines';
-const DEFAULTS = { brand: 'AirGuard Airlines', agentId: 'passenger-chat-agent', personName: 'Emma Hartley', host: 'airguard', vertical: DEFAULT_VERTICAL };
-
 const PACKS = JSON.parse(fs.readFileSync(new URL('../data/stories.json', import.meta.url), 'utf8')).verticals;
 export const verticalIds = () => Object.keys(PACKS);
 // An unknown or missing vertical id falls back to the airline default; it never throws.
 const verticalOf = (v) => (typeof v === 'string' && Object.hasOwn(PACKS, v) ? v : DEFAULT_VERTICAL);
+// Each pack carries its own Mock world: the cast defaults (a config cast overrides them), the client id,
+// the scopes and the lines the model may see. The Mock persona, agent and downstream follow the chosen pack.
+export const worldOf = (c = cast()) => PACKS[c.vertical].world;
 
 export function cast() {
   try {
     const j = JSON.parse(fs.readFileSync(configFile(), 'utf8'));
     const c = j.cast ?? {};
-    const hostOk = (v) => /^[a-z0-9-]{1,40}$/.test(v);
-    return {
-      brand: cleanText(c.brand, 60) || DEFAULTS.brand,
-      agentId: hostOk(c.agentId) ? c.agentId : DEFAULTS.agentId,
-      personName: cleanText(c.personName, 60) || DEFAULTS.personName,
-      host: hostOk(c.host) ? c.host : DEFAULTS.host,
-      vertical: verticalOf(j.vertical),
-      downstream: `https://api.${hostOk(c.host) ? c.host : DEFAULTS.host}.example`,
-    };
-  } catch { return { ...DEFAULTS, downstream: `https://api.${DEFAULTS.host}.example` }; }
+    return build(j.vertical, c);
+  } catch { return build(DEFAULT_VERTICAL, {}); }
 }
 
-// The story for the cast's vertical: the airline pack is filled from the cast ({{cast.*}} tokens); the older packs are self-contained.
+function build(v, c) {
+  const vertical = verticalOf(v);
+  const D = PACKS[vertical].world.cast;
+  const hostOk = (x) => typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x);
+  const host = hostOk(c.host) ? c.host : D.host;
+  return {
+    brand: cleanText(c.brand, 60) || D.brand,
+    agentId: hostOk(c.agentId) ? c.agentId : D.agentId,
+    personName: cleanText(c.personName, 60) || D.personName,
+    host,
+    vertical,
+    downstream: `https://api.${host}.example`,
+  };
+}
+
+// The story for the cast's vertical: every pack is filled from the cast ({{cast.*}} tokens), so a config cast override applies to all of them.
 export function storyOf(c = cast()) {
   const pack = PACKS[c.vertical];
   const fill = (t) => String(t).replace(/\{\{cast\.(\w+)\}\}/g, (_m, k) => String(c[k]));

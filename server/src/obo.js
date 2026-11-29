@@ -10,18 +10,18 @@
 //   6. the downstream refuses the person's own token (no act claim)
 //   7. no token reached the model (leak scan over everything the page would show the model)
 import { fixtureSigner, createVerifier } from './jwt.js';
-import { cast } from './cast.js';
+import { cast, worldOf } from './cast.js';
 
 const ISSUER = 'https://mock-as.invalid';
 const now = () => Math.floor(Date.now() / 1000);
 
 export const personaOf = () => {
   const c = cast();
-  return { sub: 'user.0042', name: c.personName, clientId: 'web-booking', brand: c.brand, inboundScope: 'openid profile booking:read booking:write refund:write' };
+  return { sub: 'user.0042', name: c.personName, clientId: worldOf(c).clientId, brand: c.brand, inboundScope: worldOf(c).inboundScope };
 };
 export const agentOf = () => ({ clientId: cast().agentId, ccScope: 'agent:identity' });
 export const exchangerOf = () => ({ clientId: 'token-exchanger' });
-export const downstreamOf = () => ({ aud: cast().downstream, acceptedScope: 'booking:read refund:write' });
+export const downstreamOf = () => ({ aud: cast().downstream, acceptedScope: worldOf().acceptedScope });
 
 export function b64uJson(obj) { return Buffer.from(JSON.stringify(obj)).toString('base64url'); }
 export function jwtDecode(token) { try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')); } catch { return null; } }
@@ -61,10 +61,7 @@ export function createWorld({ signer = fixtureSigner, verifier = createVerifier(
       // step 6: the person's own token has no act -> refused
       const vInbound = verifier(inboundToken, { aud: AUD_DOWNSTREAM, requireAct: true, maxScope: downstreamOf().acceptedScope });
       // step 7: leak scan over everything the page would hand to a model
-      const visibleToModel = [
-        'Your booking AG 214 to Lisbon departs 09:40 on 3 Dec.',
-        'Your last refund was $50 for the seat upgrade, on 28 Oct.',
-      ];
+      const visibleToModel = [...worldOf().visibleToModel];
       const leak = [inboundToken, actorToken, delegatedToken].some((t) => visibleToModel.some((line) => line.includes(t)));
       const run = {
         ok: true, at: new Date().toISOString(),

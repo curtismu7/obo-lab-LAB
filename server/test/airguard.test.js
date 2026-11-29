@@ -69,6 +69,42 @@ test('the older packs still work when picked by config, each with its own brand'
   }
 });
 
+test('a picked older pack drives the whole Mock world (story, catalog, run), and a cast override still applies to it', async () => {
+  const expect = {
+    banking: ['Fabrikam Bank', 'Alex Person', 'personal-agent', 'https://api.fabrikam.example', 'checking:read transfer:write'],
+    healthcare: ['Contoso Health', 'Alex Person', 'personal-agent', 'https://api.contoso.example', 'appointments:read records:read'],
+    retail: ['Northwind Retail', 'Alex Person', 'personal-agent', 'https://api.northwind.example', 'orders:read returns:write'],
+  };
+  for (const [vertical, [brand, person, agent, aud, scope]] of Object.entries(expect)) {
+    await withConfig({ vertical }, async () => {
+      const app = createApp({ mode: createMode({ forceMock: true }) });
+      const server = createServer(app);
+      await new Promise((r) => server.listen(0, '127.0.0.1', r));
+      const base = `http://127.0.0.1:${server.address().port}`;
+      try {
+        const catalog = await (await fetch(`${base}/api/catalog`)).json();
+        assert.deepEqual([catalog.story.brand, catalog.persona.brand, catalog.persona.name, catalog.agent.clientId, catalog.downstream.aud, catalog.downstream.acceptedScope], [brand, brand, person, agent, aud, scope], vertical);
+        assert.ok(catalog.story.captureStory.startsWith(`${person} asks ${agent} `), vertical);
+        const run = await (await fetch(`${base}/api/run`, { method: 'POST', headers: { origin: base } })).json();
+        assert.equal(run.ok, true);
+        assert.equal(run.delegated.claims.scope, scope);
+        assert.equal(run.delegated.claims.aud, aud);
+        assert.equal(run.delegated.claims.act.sub, agent);
+        assert.equal(run.downstream.delegatedStatus, 200);
+        assert.equal(run.downstream.inboundStatus, 401);
+        const shown = JSON.stringify(run.visibleToModel);
+        for (const w of ['booking', 'AirGuard', 'Emma']) assert.ok(!shown.includes(w) && !JSON.stringify(catalog).includes(w), `${vertical}: airline leftover ${w}`);
+      } finally { await new Promise((r) => server.close(r)); }
+    });
+  }
+  await withConfig({ vertical: 'banking', cast: { brand: 'Test Bank', personName: 'Noah Reyes', agentId: 'teller-agent', host: 'testbank' } }, () => {
+    const s = storyOf();
+    assert.equal(s.brand, 'Test Bank');
+    assert.match(s.captureStory, /^Noah Reyes asks teller-agent /);
+    assert.equal(cast().downstream, 'https://api.testbank.example');
+  });
+});
+
 test('an unknown or malformed vertical falls back to airlines and never crashes', async () => {
   for (const content of [{ vertical: 'mining' }, { vertical: 7 }, { vertical: '__proto__' }, { vertical: 'constructor' }, '{not json', {}]) {
     await withConfig(content, () => {
