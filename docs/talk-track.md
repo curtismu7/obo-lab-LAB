@@ -1,6 +1,6 @@
 # Talk track
 
-Seven steps, one story: your identity is kept, the agent is recorded as the actor, everything else is narrowed. The page opens on a MOCK or REAL modal, and the header badge keeps saying which, also in presenter mode.
+Seven steps, one story: your identity is kept, the agent is recorded as the actor, everything else is narrowed. The page opens on a MOCK or REAL modal once per mode per session; after Got it, the header badge stays on screen and keeps saying which mode, also in presenter mode.
 
 - **1 You are signed in.** Your session holds a PingOne access token. The lab reads it server-side and uses it as the subject of the exchange. It is shown here because it is your own token; over MCP the model never receives it.
 - **2 Agent gets its own identity.** The AI Agent app proves who the agent is with its own credentials. This becomes the actor in the exchange.

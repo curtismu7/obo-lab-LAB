@@ -10,7 +10,7 @@ An AI agent acts for a signed-in person, but it must never hold that person's to
 
 **Everything here is SIMULATED.** In Mock mode: in-process mock issuer (HS256 fixture key), mock exchanger and mock downstream; every token is mock and labelled. **Real mode** is written to run against your own PingOne tenant (token bodies stay on the server: claims and sha256/8 hashes only; the Worker secret is never displayed), but this build's network guard refuses every non-loopback host, so today a Real run fails with `network blocked` and nothing leaves the machine.
 
-**Everything here is SIMULATED in Mock mode** — the page opens on a MOCK modal that says so, and the header badge keeps naming the mode.
+**Everything here is SIMULATED in Mock mode** — the page opens on a MOCK modal that says so (once per mode per session); the header badge stays on screen and keeps naming the mode.
 
 ## Run from a clone
 
@@ -55,7 +55,7 @@ PORT=<other port> npm start
 
 ## Mock and Real modes (rule 19)
 
-A visible Mock / Real toggle sits in the header of every page; pressed = current mode, switching needs no restart. Real unconfigured: the Real button is disabled with a how-to tooltip and `POST /api/mode {source:"real"}` answers 409. Default source is Real if configured, else Mock. Switching reloads all data.
+A visible Mock / Real toggle sits in the header of every page; pressed = current mode, switching needs no restart. Real unconfigured: the Real button is disabled with a how-to tooltip and `POST /api/mode {source:"real"}` answers 409. Default source is Real if configured, else Mock; in this build a configured Real still fails with `network blocked` (see the top of this file). Switching reloads all data.
 
 ## Health, doctor and reset
 

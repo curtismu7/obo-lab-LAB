@@ -19,7 +19,7 @@ import { shelfInfo } from './shelfLink.js';
 const WEB_DIST = process.env.WEB_DIST || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../web/dist');
 const bad = (res, message, status = 400) => res.status(status).json({ error: status === 404 ? 'not_found' : 'bad_request', message });
 export const BANNER = (source) => source === 'real'
-  ? 'REAL mode: every step runs against YOUR PingOne tenant with the owner\'s Worker credentials. Tokens are shown because you own the run; the model never receives one. The Worker secret is a hash only.'
+  ? 'REAL mode: selected, but this build cannot reach PingOne: every Real run fails with "network blocked". Nothing leaves this machine and no token reaches the model; switch to Mock to run the demo.'
   : 'MOCK mode. SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network. Tokens are mock and labelled.';
 
 export function createApp({ health = createHealth(), mode = createMode(), world = createWorld(), env = process.env, runLog = createRunLog(), real = realRun } = {}) {

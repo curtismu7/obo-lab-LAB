@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "JEV Decision Model lab (C22): replay a captured access token through a mock gateway and see what stops it: nothing (bearer), audience binding, DPoP (RFC 9449), or mTLS certificate binding (RFC 8705, simulated). Mock only: in-process, no tenant, no outbound network.",
+  "description": "OBO Delegation Inspector LAB: seven steps of on-behalf-of delegation (RFC 8693 token exchange) in an in-process mock. Real mode is written for your own PingOne tenant but this build's netguard blocks the call, so a Real run fails with network blocked.",
   "license": "MIT",
   "workspaces": [
     "server",

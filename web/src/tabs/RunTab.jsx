@@ -45,7 +45,7 @@ export default function RunTab({ catalog, run, busy, error, onRun, onRevoke, sou
             <li>Leak scan: {run.leak ? "TOKEN FOUND" : "no token in anything a model would see"}</li>
           </ol>
           <Delta run={run} />
-          {run.tokensRedacted ? <p className="muted small">Real mode: token bodies stay on the server; only claims and sha256/8 hashes are shown.</p> : null}
+          {run.tokensRedacted ? <p className="muted small">Real mode (when a Real run completes): token bodies stay on the server; only claims and sha256/8 hashes are shown.</p> : null}
         </>
       ) : <p className="muted" role="status">Run once to see the whole chain, then revoke the agent and run again for the refusal.</p>}
       <RunObs attempt={attempt} mode={source} />

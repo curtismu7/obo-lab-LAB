@@ -16,7 +16,7 @@ export const TABS = [["run", "Run"], ["wire", "Wire"]];
 // no allowed host, so every non-loopback call is refused and a Real run answers 502 "network blocked: auth.pingone.com". Said as it is; unblocking it is the owner's call.
 export const MODE_LINES = {
   mock: "SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network. Tokens are mock and labelled.",
-  real: "Real is selected, but this build's network guard refuses every host except loopback, so the calls to your PingOne tenant and the downstream are blocked and every Real run fails with \"network blocked\". Nothing leaves this machine, and the model never receives a token.",
+  real: "Real is selected, but this build cannot reach PingOne: every Real run fails with \"network blocked\". Nothing leaves this machine and no token reaches the model; switch to Mock to run the demo.",
 };
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };
@@ -106,7 +106,7 @@ export default function App() {
           <span className="shell-logo" aria-hidden="true">OBO</span>
           <h1>OBO Delegation Inspector LAB</h1>
           {info?.source === "real"
-            ? <span className="shell-badge shell-badge--real" data-testid="mode-badge">Real<span className="sr-only">: runs against your configured PingOne tenant</span></span>
+            ? <span className="shell-badge shell-badge--real" data-testid="mode-badge">Real<span className="sr-only">: selected, but this build blocks the PingOne call, so every Real run fails</span></span>
             : <span className="shell-badge" data-testid="mode-badge">Mock<span className="sr-only">: in-process mock issuer, exchanger and downstream, no tenant contacted</span></span>}
         </span>
         <nav className="shell-nav" aria-label="Tabs">

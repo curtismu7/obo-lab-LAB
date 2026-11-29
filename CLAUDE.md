@@ -7,13 +7,13 @@ Follow the rulebook at `~/Development/STANDALONE-RULES.md`.
 ## Real and Mock (rule 19)
 
 - **Mock** (default when Real is not configured): in-process mock issuer (HS256 fixture key), mock exchanger and mock downstream. Every token is mock and labelled. Fully offline.
-- **Real**: the run executes against YOUR PingOne tenant — client credentials for the agent, then the token exchange, then the real downstream. Credentials come from the shared `~/Development/.env` (owner-set: `PINGONE_ENVIRONMENT_ID`, Worker app id + secret, `OBO_LAB_PERSON_TOKEN` from the owner's own sign-in, `OBO_LAB_AUDIENCE`, `OBO_LAB_SCOPE`, `OBO_LAB_DOWNSTREAM`). Agents never sign a person in. The Worker secret is write-only: the page shows a sha256/8 hash, never the value. Token bodies stay server-side in Real mode (claims + hash only).
-- The header toggle POSTs `/api/mode {source}`; default source is Real if configured else Mock; Real unconfigured answers 409 with the how-to.
+- **Real** (written to run against YOUR PingOne tenant, but **blocked in this build**: `server/src/index.js` calls `installNetguard()` with no allowed host, so every Real run fails with 502 `network blocked: auth.pingone.com`; unblocking it is the owner's call): client credentials for the agent, then the token exchange, then the real downstream. Credentials come from the shared `~/Development/.env` (owner-set: `PINGONE_ENVIRONMENT_ID`, Worker app id + secret, `OBO_LAB_PERSON_TOKEN` from the owner's own sign-in, `OBO_LAB_AUDIENCE`, `OBO_LAB_SCOPE`, `OBO_LAB_DOWNSTREAM`). Agents never sign a person in. The Worker secret is write-only: the page shows a sha256/8 hash, never the value. Token bodies stay server-side in Real mode (claims + hash only).
+- The header toggle POSTs `/api/mode {source}`; default source is Real if configured else Mock (a configured Real still fails at the first call, see above); Real unconfigured answers 409 with the how-to.
 
 ## Non-negotiables
 
 - Loopback bind only (`OBOL_BIND` opt-in; Docker publishes `127.0.0.1:` only), Host check, same-origin writes.
-- Mock mode: zero outbound (netguard, self-test at boot). Real mode: exactly the configured PingOne + downstream calls.
+- Zero outbound in both modes (netguard, self-test at boot; no allowed host is set). Real mode is written to make exactly the configured PingOne + downstream calls, but the netguard refuses them, so a Real run fails with `network blocked`. Pinned by `server/test/netguard-real.test.js`.
 - No identifiers from other projects. The mock world uses `.invalid` hosts only.
 - The delegated token's sub is ALWAYS the person; a test and a mutation pin this (swapping sub to the agent fails the suite).
 - Node 26 only.
