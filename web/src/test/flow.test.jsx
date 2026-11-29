@@ -97,7 +97,7 @@ test("while the lab loads or cannot be reached the modal shows nothing (no mode 
   expect(screen.queryByTestId("mode-modal")).toBeNull();
 });
 
-test("a Real lab shows no modal until /api/info answers, then REAL with the Real line (claims and hashes only, model never sees a token)", async () => {
+test("a Real lab shows no modal until /api/info answers, then REAL with the Real line (the netguard blocks the calls, model never sees a token)", async () => {
   let release;
   getInfo.mockImplementationOnce(() => new Promise((r) => { release = () => r({ source: "real", realAvailable: true, banner: "B" }); }));
   render(<App />);
@@ -106,8 +106,8 @@ test("a Real lab shows no modal until /api/info answers, then REAL with the Real
   release();
   await waitFor(() => expect(screen.getByTestId("mode-modal").dataset.mode).toBe("real"));
   expect(screen.getByTestId("mode-modal")).toHaveTextContent(/REAL/);
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/YOUR PingOne tenant/);
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/claims and sha256\/8 hashes only/);
+  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/network guard refuses every host except loopback/);
+  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/every Real run fails with "network blocked"/);
   expect(screen.getByTestId("mode-modal")).toHaveTextContent(/the model never receives a token/);
   expect(screen.getByTestId("mode-modal")).not.toHaveTextContent(/Tokens are shown/);
 });

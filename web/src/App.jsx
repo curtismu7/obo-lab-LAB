@@ -12,11 +12,11 @@ import TopMenu from "./top-menu/TopMenu.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
 
 export const TABS = [["run", "Run"], ["wire", "Wire"]];
-// The Real-or-mock modal's lines. Real: only the agent token and the exchange (steps 2 and 3) hit the owner's PingOne tenant; the person token comes from the
-// owner's .env (the lab signs nobody in), the two downstream calls go to the owner's configured URL, and the page shows claims and sha256/8 hashes, never token bodies.
+// The Real-or-mock modal's lines. Real: the lab would call the owner's PingOne tenant (steps 2 and 3) and the owner's downstream URL, but index.js installs the netguard with
+// no allowed host, so every non-loopback call is refused and a Real run answers 502 "network blocked: auth.pingone.com". Said as it is; unblocking it is the owner's call.
 export const MODE_LINES = {
   mock: "SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network. Tokens are mock and labelled.",
-  real: "The agent token and the token exchange run against YOUR PingOne tenant with the owner's Worker credentials, from a person token the owner set in .env (the lab signs nobody in); the two downstream calls go to the owner's configured URL. Token bodies stay on the server: the page shows claims and sha256/8 hashes only, and the model never receives a token.",
+  real: "Real is selected, but this build's network guard refuses every host except loopback, so the calls to your PingOne tenant and the downstream are blocked and every Real run fails with \"network blocked\". Nothing leaves this machine, and the model never receives a token.",
 };
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };

@@ -8,7 +8,7 @@ An AI agent acts for a signed-in person, but it must never hold that person's to
 
 ## What is simulated
 
-**Everything here is SIMULATED.** In Mock mode: in-process mock issuer (HS256 fixture key), mock exchanger and mock downstream; every token is mock and labelled. **Real mode: nothing is simulated** — it runs against your own PingOne tenant, but token bodies stay on the server (claims and sha256/8 hashes only) and the Worker secret is never displayed.
+**Everything here is SIMULATED.** In Mock mode: in-process mock issuer (HS256 fixture key), mock exchanger and mock downstream; every token is mock and labelled. **Real mode** is written to run against your own PingOne tenant (token bodies stay on the server: claims and sha256/8 hashes only; the Worker secret is never displayed), but this build's network guard refuses every non-loopback host, so today a Real run fails with `network blocked` and nothing leaves the machine.
 
 **Everything here is SIMULATED in Mock mode** — the page opens on a MOCK modal that says so, and the header badge keeps naming the mode.
 
