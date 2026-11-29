@@ -10,9 +10,9 @@ vi.mock("../lib/api.js", () => ({
   requestModeSwitch: vi.fn(async (source) => ({ source, realAvailable: false, realReason: "Set PINGONE_*", banner: "B" })),
   getCatalog: vi.fn(async () => ({
     banner: "B", source: "mock",
-    persona: { sub: "user.0042", clientId: "web-banking", inboundScope: "openid profile checking:read" },
-    agent: { clientId: "personal-agent" }, exchanger: { clientId: "token-exchanger" },
-    downstream: { aud: "https://api.downstream.invalid", acceptedScope: "checking:read transfer:write" },
+    persona: { sub: "user.0042", clientId: "web-booking", inboundScope: "openid profile booking:read" },
+    agent: { clientId: "passenger-chat-agent" }, exchanger: { clientId: "token-exchanger" },
+    downstream: { aud: "https://api.downstream.invalid", acceptedScope: "booking:read refund:write" },
     steps: 7,
   })),
   getInfo: vi.fn(async () => ({ source: "mock", realAvailable: false, realReason: "Set PINGONE_*", banner: "B" })),

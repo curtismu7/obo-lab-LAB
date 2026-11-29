@@ -1,7 +1,88 @@
 {
   "verticals": {
-    "banking": { "brand": "{{cast.brand}}", "person": "{{cast.personName}}", "captureStory": "{{cast.personName}} asks {{cast.agentId}} to check a balance. The agent exchanges the person's token for its own delegated token (RFC 8693, sub kept, act added). The downstream API accepts the delegated token and refuses the person's original one." },
-    "healthcare": { "brand": "{{cast.brand}} Health", "person": "{{cast.personName}}", "captureStory": "{{cast.personName}} asks {{cast.agentId}} to read an appointment list. The delegated token carries act, so the audit trail shows who acted for whom. The person's raw token is refused downstream." },
-    "retail": { "brand": "{{cast.brand}} Retail", "person": "{{cast.personName}}", "captureStory": "{{cast.personName}} asks {{cast.agentId}} to pull an order history. Aud/scope are narrowed on the delegated token: the agent can only do what this one call needs, on this one API." }
+    "airlines": {
+      "brand": "{{cast.brand}}",
+      "person": "{{cast.personName}}",
+      "agent": "{{cast.agentId}}",
+      "captureStory": "{{cast.personName}} asks {{cast.agentId}} to check a booking. The agent exchanges the passenger's token for its own delegated token (RFC 8693, sub kept, act added). The downstream booking API accepts the delegated token and refuses the passenger's original one.",
+      "world": {
+        "cast": {
+          "brand": "AirGuard Airlines",
+          "personName": "Emma Hartley",
+          "agentId": "passenger-chat-agent",
+          "host": "airguard"
+        },
+        "clientId": "web-booking",
+        "inboundScope": "openid profile booking:read booking:write refund:write",
+        "acceptedScope": "booking:read refund:write",
+        "visibleToModel": [
+          "Your booking AG 214 to Lisbon departs 09:40 on 3 Dec.",
+          "Your last refund was $50 for the seat upgrade, on 28 Oct."
+        ]
+      }
+    },
+    "banking": {
+      "brand": "{{cast.brand}}",
+      "person": "{{cast.personName}}",
+      "agent": "{{cast.agentId}}",
+      "captureStory": "{{cast.personName}} asks {{cast.agentId}} to check a balance. The agent exchanges the person's token for its own delegated token (RFC 8693, sub kept, act added). The downstream API accepts the delegated token and refuses the person's original one.",
+      "world": {
+        "cast": {
+          "brand": "Fabrikam Bank",
+          "personName": "Alex Person",
+          "agentId": "personal-agent",
+          "host": "fabrikam"
+        },
+        "clientId": "web-banking",
+        "inboundScope": "openid profile checking:read checking:write transfer:write",
+        "acceptedScope": "checking:read transfer:write",
+        "visibleToModel": [
+          "Your checking balance is $4,120.55.",
+          "You last transferred $50 to Sam on 28 Oct."
+        ]
+      }
+    },
+    "healthcare": {
+      "brand": "{{cast.brand}}",
+      "person": "{{cast.personName}}",
+      "agent": "{{cast.agentId}}",
+      "captureStory": "{{cast.personName}} asks {{cast.agentId}} to read an appointment list. The delegated token carries act, so the audit trail shows who acted for whom. The person's raw token is refused downstream.",
+      "world": {
+        "cast": {
+          "brand": "Contoso Health",
+          "personName": "Alex Person",
+          "agentId": "personal-agent",
+          "host": "contoso"
+        },
+        "clientId": "web-patient",
+        "inboundScope": "openid profile appointments:read appointments:write records:read",
+        "acceptedScope": "appointments:read records:read",
+        "visibleToModel": [
+          "Your next appointment is with Dr. Rao on 3 Dec at 09:40.",
+          "Your last visit was a check-up on 28 Oct."
+        ]
+      }
+    },
+    "retail": {
+      "brand": "{{cast.brand}}",
+      "person": "{{cast.personName}}",
+      "agent": "{{cast.agentId}}",
+      "captureStory": "{{cast.personName}} asks {{cast.agentId}} to pull an order history. Aud/scope are narrowed on the delegated token: the agent can only do what this one call needs, on this one API.",
+      "world": {
+        "cast": {
+          "brand": "Northwind Retail",
+          "personName": "Alex Person",
+          "agentId": "personal-agent",
+          "host": "northwind"
+        },
+        "clientId": "web-shop",
+        "inboundScope": "openid profile orders:read orders:write returns:write",
+        "acceptedScope": "orders:read returns:write",
+        "visibleToModel": [
+          "Your order NW-2214 shipped on 3 Dec.",
+          "Your last return was a $50 jacket, on 28 Oct."
+        ]
+      }
+    }
   }
 }
