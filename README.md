@@ -53,6 +53,10 @@ lsof -iTCP:7560 -sTCP:LISTEN -n -P
 PORT=<other port> npm start
 ```
 
+## The default story: AirGuard Airlines
+
+The Mock cast is AirGuard Airlines, a fictional airline (vertical `airlines`): the passenger Emma Hartley asks `passenger-chat-agent` to check a booking, the downstream host comes from the cast host `airguard`, and the Mock scopes are `booking:read` and `refund:write`. The older banking, healthcare and retail packs stay in `server/data/stories.json`; copy `customer.config.example.json` to `customer.config.json` and set `"vertical"` to pick one (an unknown id falls back to `airlines`). Real mode is unchanged: the tokens, scopes and downstream come from your own tenant (`OBO_LAB_*`), and its default `OBO_LAB_SCOPE` stays `checking:read transfer:write`.
+
 ## Mock and Real modes (rule 19)
 
 A visible Mock / Real toggle sits in the header of every page; pressed = current mode, switching needs no restart. Real unconfigured: the Real button is disabled with a how-to tooltip and `POST /api/mode {source:"real"}` answers 409. Default source is Real if configured, else Mock. Switching reloads all data.

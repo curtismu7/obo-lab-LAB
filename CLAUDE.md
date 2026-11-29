@@ -20,6 +20,7 @@ Follow the rulebook at `~/Development/STANDALONE-RULES.md`.
 
 ## Module map
 
+- `server/src/cast.js` — the Mock cast and the story packs (`server/data/stories.json`): the default vertical is `airlines` (AirGuard Airlines, a fictional airline); banking, healthcare and retail stay selectable; Real mode keeps its real scopes.
 - `server/src/obo.js` — the mock world: personas, the exchange, the downstream rules, revocation.
 - `server/src/jwt.js` — HS256 fixture signer/verifier (aud, act, scope checks).
 - `server/src/realPingOne.js` — the Real-mode tenant client (owner-configured).

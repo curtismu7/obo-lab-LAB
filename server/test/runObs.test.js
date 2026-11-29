@@ -66,7 +66,7 @@ test('mock: a permitted run gives simulated rows computed by the lab, and assert
     const sim = r.rows.filter((x) => x.origin === 'simulated');
     assert.deepEqual(sim.map((x) => `${x.layer}|${x.outcome}`), ['person|allowed', 'agent|allowed', 'agent|allowed', 'resource|allowed', 'resource|refused']);
     assert.match(sim[0].message, /signed the person's access token: sub user\.0042/);
-    assert.match(sim[2].message, /one delegated token minted, sub user\.0042, act personal-agent/);
+    assert.match(sim[2].message, /one delegated token minted, sub user\.0042, act passenger-chat-agent/);
     assert.match(sim[3].message, /HTTP 200 to the delegated token/);
     assert.match(sim[4].message, /HTTP 401 to the person's own token: no act claim/);
     assert.deepEqual(r.summary, { allowed: 4, refused: 1, blocked: 0, info: 0, unverified: 0 });
@@ -80,8 +80,8 @@ test('mock: a permitted run gives simulated rows computed by the lab, and assert
 test('mock: the rows show what the mock returned (a delegated token that lost its act claim says act none, and its refusal is a refused row)', async () => {
   const claims = { iss: 'https://mock-as.invalid', iat: 1, exp: 2 };
   const world = { state: { runs: [] }, reset() {}, revokeAgent() {}, run: async () => ({
-    ok: true, inbound: { claims: { ...claims, sub: 'user.0042', client_id: 'web-banking' } }, actor: { claims: { ...claims, sub: 'personal-agent' } },
-    delegated: { claims: { ...claims, sub: 'agent-as-sub', scope: 'checking:read' } },
+    ok: true, inbound: { claims: { ...claims, sub: 'user.0042', client_id: 'web-booking' } }, actor: { claims: { ...claims, sub: 'passenger-chat-agent' } },
+    delegated: { claims: { ...claims, sub: 'agent-as-sub', scope: 'booking:read' } },
     downstream: { delegatedStatus: 401, delegatedWhy: 'no act claim', inboundStatus: 401, inboundWhy: 'no act claim' },
   }) };
   await withLab(async ({ call }) => {
@@ -202,8 +202,8 @@ test('the lab server writes one timestamped stdout line per decision: step, acto
     assert.equal(lines.length, 6);
     for (const l of lines) assert.match(l, /^\d{4}-\d\d-\d\dT[\d:.]+Z obo-lab decision step=[\w.:/@-]+ actor=[\w.:/@-]+ result=(passed|stopped|unclear) run=obo-\d+-\d+ mode=mock$/);
     assert.deepEqual(lines.map((l) => l.split(' ').slice(3, 6).join(' ')), [
-      'step=person actor=user.0042 result=passed', 'step=agent-identity actor=personal-agent result=passed', 'step=exchange actor=personal-agent result=passed',
-      'step=downstream-delegated actor=personal-agent result=passed', 'step=downstream-own actor=user.0042 result=stopped', 'step=agent-identity actor=personal-agent result=stopped',
+      'step=person actor=user.0042 result=passed', 'step=agent-identity actor=passenger-chat-agent result=passed', 'step=exchange actor=passenger-chat-agent result=passed',
+      'step=downstream-delegated actor=passenger-chat-agent result=passed', 'step=downstream-own actor=user.0042 result=stopped', 'step=agent-identity actor=passenger-chat-agent result=stopped',
     ]);
     assert.ok(lines.every((l) => !/eyJ|Bearer/i.test(l)));
     // The words a shared matcher reads as a decision are never in a line, and no product's matcher reads one.
@@ -341,8 +341,8 @@ test("the downstream accepting the person's own token stays allowed (that is wha
   }, { real: realOf({ own: [200, {}] }) });
   const claims = { iss: 'https://mock-as.invalid', iat: 1, exp: 2 };
   const world = { state: { runs: [] }, reset() {}, revokeAgent() {}, run: async () => ({
-    ok: true, inbound: { claims: { ...claims, sub: 'user.0042', client_id: 'web-banking' } }, actor: { claims: { ...claims, sub: 'personal-agent' } },
-    delegated: { claims: { ...claims, sub: 'user.0042', act: { sub: 'personal-agent' }, scope: 'checking:read' } },
+    ok: true, inbound: { claims: { ...claims, sub: 'user.0042', client_id: 'web-booking' } }, actor: { claims: { ...claims, sub: 'passenger-chat-agent' } },
+    delegated: { claims: { ...claims, sub: 'user.0042', act: { sub: 'passenger-chat-agent' }, scope: 'booking:read' } },
     downstream: { delegatedStatus: 200, delegatedWhy: 'fine', inboundStatus: 200, inboundWhy: 'fine' },
   }) };
   await withLab(async ({ call }) => {
@@ -370,7 +370,7 @@ test('claims are shown only when they are strings: act without a sub, objects an
   assert.equal(realEvent({ step: 'exchange', status: 200, claims: 'abc' }).who, undefined, 'nothing is declared as a correlation id');
   // the long value is bounded, and the same rules hold in Mock
   assert.ok(msg({ sub: 'x'.repeat(500) }).length < 400);
-  const run = { ok: true, inbound: { claims: { sub: { a: 1 }, client_id: 'web-banking' } }, actor: { claims: { sub: 'p' } }, delegated: { claims: { sub: 's', act: { client_id: 'c' } } },
+  const run = { ok: true, inbound: { claims: { sub: { a: 1 }, client_id: 'web-booking' } }, actor: { claims: { sub: 'p' } }, delegated: { claims: { sub: 's', act: { client_id: 'c' } } },
     downstream: { delegatedStatus: 200, delegatedWhy: 'w', inboundStatus: 401, inboundWhy: 'w' } };
   const events = mockEvents(run, 'p');
   assert.match(events[0].message, /sub not a string/);

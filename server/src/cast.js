@@ -1,18 +1,27 @@
 // customer.config.json (optional, git-ignored) overrides the default cast. Read on every request so
-// an edit shows on reload. Only the three cast values are read; everything else is ignored. Values
-// are cleaned text, never markup.
+// an edit shows on reload. Only the cast values (and the vertical id) are read; everything else is ignored.
+// Values are cleaned text, never markup. The default story is AirGuard Airlines (a fictional airline,
+// vertical `airlines`); the banking, healthcare and retail packs stay selectable with "vertical".
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanText } from './safety.js';
 
-const FILE = process.env.CUSTOMER_CONFIG || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../customer.config.json');
+const DEFAULT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../customer.config.json');
+const configFile = () => process.env.CUSTOMER_CONFIG || DEFAULT_FILE;
 
-const DEFAULTS = { brand: 'Fabrikam Bank', agentId: 'personal-agent', personName: 'Alex Person', host: 'fabrikam' };
+export const DEFAULT_VERTICAL = 'airlines';
+const DEFAULTS = { brand: 'AirGuard Airlines', agentId: 'passenger-chat-agent', personName: 'Emma Hartley', host: 'airguard', vertical: DEFAULT_VERTICAL };
+
+const PACKS = JSON.parse(fs.readFileSync(new URL('../data/stories.json', import.meta.url), 'utf8')).verticals;
+export const verticalIds = () => Object.keys(PACKS);
+// An unknown or missing vertical id falls back to the airline default; it never throws.
+const verticalOf = (v) => (typeof v === 'string' && Object.hasOwn(PACKS, v) ? v : DEFAULT_VERTICAL);
 
 export function cast() {
   try {
-    const j = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+    const j = JSON.parse(fs.readFileSync(configFile(), 'utf8'));
     const c = j.cast ?? {};
     const hostOk = (v) => /^[a-z0-9-]{1,40}$/.test(v);
     return {
@@ -20,7 +29,15 @@ export function cast() {
       agentId: hostOk(c.agentId) ? c.agentId : DEFAULTS.agentId,
       personName: cleanText(c.personName, 60) || DEFAULTS.personName,
       host: hostOk(c.host) ? c.host : DEFAULTS.host,
+      vertical: verticalOf(j.vertical),
       downstream: `https://api.${hostOk(c.host) ? c.host : DEFAULTS.host}.example`,
     };
-  } catch { return { ...DEFAULTS, downstream: 'https://api.fabrikam.example' }; }
+  } catch { return { ...DEFAULTS, downstream: `https://api.${DEFAULTS.host}.example` }; }
+}
+
+// The story for the cast's vertical: the airline pack is filled from the cast ({{cast.*}} tokens); the older packs are self-contained.
+export function storyOf(c = cast()) {
+  const pack = PACKS[c.vertical];
+  const fill = (t) => String(t).replace(/\{\{cast\.(\w+)\}\}/g, (_m, k) => String(c[k]));
+  return { vertical: c.vertical, brand: fill(pack.brand), person: fill(pack.person), agent: fill(pack.agent), captureStory: fill(pack.captureStory) };
 }

@@ -17,11 +17,11 @@ const now = () => Math.floor(Date.now() / 1000);
 
 export const personaOf = () => {
   const c = cast();
-  return { sub: 'user.0042', name: c.personName, clientId: 'web-banking', brand: c.brand, inboundScope: 'openid profile checking:read checking:write transfer:write' };
+  return { sub: 'user.0042', name: c.personName, clientId: 'web-booking', brand: c.brand, inboundScope: 'openid profile booking:read booking:write refund:write' };
 };
 export const agentOf = () => ({ clientId: cast().agentId, ccScope: 'agent:identity' });
 export const exchangerOf = () => ({ clientId: 'token-exchanger' });
-export const downstreamOf = () => ({ aud: cast().downstream, acceptedScope: 'checking:read transfer:write' });
+export const downstreamOf = () => ({ aud: cast().downstream, acceptedScope: 'booking:read refund:write' });
 
 export function b64uJson(obj) { return Buffer.from(JSON.stringify(obj)).toString('base64url'); }
 export function jwtDecode(token) { try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')); } catch { return null; } }
@@ -62,8 +62,8 @@ export function createWorld({ signer = fixtureSigner, verifier = createVerifier(
       const vInbound = verifier(inboundToken, { aud: AUD_DOWNSTREAM, requireAct: true, maxScope: downstreamOf().acceptedScope });
       // step 7: leak scan over everything the page would hand to a model
       const visibleToModel = [
-        'Your checking balance is $4,120.55.',
-        'You last transferred $50 to Sam on 28 Oct.',
+        'Your booking AG 214 to Lisbon departs 09:40 on 3 Dec.',
+        'Your last refund was $50 for the seat upgrade, on 28 Oct.',
       ];
       const leak = [inboundToken, actorToken, delegatedToken].some((t) => visibleToModel.some((line) => line.includes(t)));
       const run = {
