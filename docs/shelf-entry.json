@@ -5,7 +5,7 @@
       "name": "OBO Delegation Inspector LAB",
       "catalogId": "D111",
       "kind": "Demo",
-      "description": "Seven steps of on-behalf-of delegation: the person's token and the agent's client-credentials token go into an RFC 8693 exchange, and one delegated token comes out — sub kept, act added, aud and scope narrowed. The downstream accepts the delegated token and refuses the person's own. Mock engine, in-process. A Real toggle runs the same steps against your own PingOne tenant and downstream URL (only those two hosts, only while a run is in flight); Mock makes no outbound call.",
+      "description": "Seven steps of on-behalf-of delegation: the person's token and the agent's client-credentials token go into an RFC 8693 exchange, and one delegated token comes out — sub kept, act added, aud and scope narrowed. The downstream accepts the delegated token and refuses the person's own. Mock engine, in-process. A Real toggle runs the same steps against your own PingOne tenant and downstream URL (only those two non-loopback hosts, only while a run is in flight); Mock makes no outbound call.",
       "url": "http://localhost:7560",
       "healthPath": "/api/health",
       "composeFile": "obo-lab/docker-compose.yml",

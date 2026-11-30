@@ -13,10 +13,10 @@ import ModeModal from "./mode-modal/ModeModal.jsx";
 
 export const TABS = [["run", "Run"], ["wire", "Wire"]];
 // The Real-or-mock modal's lines. Real: a run calls the owner's PingOne tenant (steps 2 and 3: client credentials, then the RFC 8693 exchange, both
-// on the PingOne auth host) and the owner's downstream URL (steps 5 and 6). The server permits exactly those two hosts, only while a run is in flight.
+// on the PingOne auth host) and the owner's downstream URL (steps 5 and 6). The server permits exactly those two non-loopback hosts, only while a run is in flight.
 export const MODE_LINES = {
   mock: "SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network: nothing leaves this machine. Tokens are mock and labelled.",
-  real: "Your own PingOne tenant. This server sends the Worker credentials and your person token to the PingOne auth host (client credentials, then the token exchange), then the delegated token and your own token to your downstream URL. Only those two hosts are reachable, and only during a run. The secret and token bodies stay on the server; the page shows claims and hashes.",
+  real: "Your own PingOne tenant. This server sends the Worker credentials and your person token to the PingOne auth host (client credentials, then the token exchange), then the delegated token and your own token to your downstream URL. Only those two non-loopback hosts are reachable, and only during a run. The secret and token bodies stay on the server; the page shows claims and hashes.",
 };
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };

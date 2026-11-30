@@ -20,7 +20,7 @@ import { shelfInfo } from './shelfLink.js';
 const WEB_DIST = process.env.WEB_DIST || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../web/dist');
 const bad = (res, message, status = 400) => res.status(status).json({ error: status === 404 ? 'not_found' : 'bad_request', message });
 export const BANNER = (source) => source === 'real'
-  ? 'REAL mode: a run calls your own PingOne tenant (client credentials, then the token exchange) and your downstream URL. Only those two hosts are reachable, and only during a run. The Worker secret and token bodies stay on this server; the page shows claims and sha256 hashes.'
+  ? 'REAL mode: a run calls your own PingOne tenant (client credentials, then the token exchange) and your downstream URL. Only those two non-loopback hosts are reachable, and only during a run. The Worker secret and token bodies stay on this server; the page shows claims and sha256 hashes.'
   : 'MOCK mode. SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network. Tokens are mock and labelled.';
 
 export function createApp({ health = createHealth(), mode = createMode(), world = createWorld(), env = process.env, runLog = createRunLog(), real = realRun } = {}) {

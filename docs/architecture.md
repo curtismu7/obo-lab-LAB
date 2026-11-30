@@ -8,7 +8,7 @@ web (React/Vite, built to web/dist, served by the server)
           ├── corpora.js     hand-labelled rows: 8 guardrail + 8 intent
           ├── app.js         /api/judge, /api/bakeoff, policy mapping (allow/step-up/deny)
           ├── safety.js      loopback bind, Host check, same-origin writes, host/key scanners
-          ├── netguard.js    blocks all non-loopback outbound; a Real run holds a counted permit for its two hosts only; self-test at boot
+          ├── netguard.js    blocks all non-loopback outbound; a Real run holds a counted permit for its two non-loopback hosts only; self-test at boot
           ├── doctor.js      preflight checks shared by /api/health and npm run doctor
           └── mode.js        Mock and Real; Real is available only when its settings are complete
 ```

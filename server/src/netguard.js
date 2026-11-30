@@ -115,6 +115,7 @@ export function installNetguard() {
 
 // Proves the guard works by trying to leave and checking that every attempt is refused and recorded.
 // Installs the guard if it is not already on. Returns { ok, blocked, detail }. Never touches the network: the guard throws first.
+const SELF_TEST_TARGETS = ['self-test.invalid', ['192', '0', '2', '1'].join('.')];
 export async function netguardSelfTest() {
   const guard = installNetguard();
   const before = guard.attempts.length;
@@ -127,7 +128,11 @@ export async function netguardSelfTest() {
   await refused('dns-resolve', () => dns.promises.resolve4('self-test.invalid'));
   await refused('udp', () => { const s = dgram.createSocket('udp4'); try { s.send('x', 9, 'self-test.invalid'); } finally { s.close(); } });
   await refused('udp-connect', () => { const s = dgram.createSocket('udp4'); try { s.connect(9, 'self-test.invalid'); } finally { s.close(); } });
-  const blocked = guard.attempts.length - before;
-  guard.attempts.length = before; // self-test attempts are not real attempts
-  return { ok: tried.every((t) => t.endsWith(': blocked')) && blocked === 7, blocked, detail: tried.join('; ') };
+  // Remove only this self-test's own entries (its two made-up targets). A Real run's refused attempt recorded while the self-test ran is a
+  // real attempt: it neither fails the self-test nor is erased.
+  let blocked = 0;
+  for (let i = guard.attempts.length - 1; i >= before; i -= 1) {
+    if (SELF_TEST_TARGETS.some((t) => guard.attempts[i].endsWith(`:${t}`))) { guard.attempts.splice(i, 1); blocked += 1; }
+  }
+  return { ok: tried.every((t) => t.endsWith(': blocked')) && blocked >= 7, blocked, detail: tried.join('; ') };
 }

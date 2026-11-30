@@ -110,7 +110,7 @@ test("a Real lab shows no modal until /api/info answers, then REAL with the Real
   expect(modal).toHaveTextContent(/REAL/);
   expect(modal).toHaveTextContent(/Your own PingOne tenant/);
   expect(modal).toHaveTextContent(/sends the Worker credentials and your person token to the PingOne auth host \(client credentials, then the token exchange\), then the delegated token and your own token to your downstream URL/);
-  expect(modal).toHaveTextContent(/Only those two hosts are reachable, and only during a run/);
+  expect(modal).toHaveTextContent(/Only those two non-loopback hosts are reachable, and only during a run/);
   expect(modal).toHaveTextContent(/The secret and token bodies stay on the server; the page shows claims and hashes/);
   expect(modal).not.toHaveTextContent(/network blocked|cannot reach PingOne|switch to Mock/);
   expect(screen.getByTestId("mode-badge")).toHaveTextContent(/runs call your own PingOne tenant and your downstream URL/);
