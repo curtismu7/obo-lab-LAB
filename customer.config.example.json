@@ -1,4 +1,5 @@
 {
-  "_readme": "Copy to customer.config.json (git-ignored) to brand the lab. Only these three cast values are read; everything else is ignored. agentId and host are lowercase letters, digits and dashes; host becomes <host>.example. Overrides the default values.",
-  "cast": { "brand": "Fabrikam Bank", "agentId": "personal-agent", "personName": "Alex Person", "host": "fabrikam" }
+  "_readme": "Copy to customer.config.json (git-ignored) to brand the lab. Only the cast values and the vertical are read; everything else is ignored. vertical is airlines (the default: AirGuard Airlines, a fictional airline), banking, healthcare or retail; an unknown id falls back to airlines. agentId and host are lowercase letters, digits and dashes; host becomes <host>.example. Overrides the default values. The cast block is applied to whichever vertical you pick, so to see a pack's own names (for example banking) delete the cast block when you change vertical.",
+  "vertical": "airlines",
+  "cast": { "brand": "AirGuard Airlines", "agentId": "passenger-chat-agent", "personName": "Emma Hartley", "host": "airguard" }
 }

@@ -29,6 +29,7 @@ export default function RunTab({ catalog, run, busy, error, onRun, onRevoke, sou
         <button type="button" className="btn" onClick={onRevoke} data-testid="obo-revoke">Revoke the agent's client</button>
         <span className="muted small">source: {source ?? "…"}</span>
       </div>
+      {catalog?.story ? <p className="story" data-testid="story"><strong>{catalog.story.brand}</strong>: {catalog.story.captureStory}</p> : null}
       {error ? <p className="alert" role="alert">{error}</p> : null}
       {run && !run.ok ? (
         <p className="alert" role="alert" data-testid="run-refused">Run refused at step {run.failedStep}: {run.error}</p>

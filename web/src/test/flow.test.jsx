@@ -13,9 +13,10 @@ vi.mock("../lib/api.js", () => ({
   requestModeSwitch: vi.fn(async (source) => ({ source, realAvailable: false, realReason: "Set PINGONE_* in ~/Development/.env", banner: "B" })),
   getCatalog: vi.fn(async () => ({
     banner: "B", source: "mock",
-    persona: { sub: "user.0042", clientId: "web-banking", inboundScope: "openid profile checking:read" },
-    agent: { clientId: "personal-agent" }, exchanger: { clientId: "token-exchanger" },
-    downstream: { aud: "https://api.downstream.invalid", acceptedScope: "checking:read transfer:write" },
+    persona: { sub: "user.0042", clientId: "web-booking", inboundScope: "openid profile booking:read" },
+    agent: { clientId: "passenger-chat-agent" }, exchanger: { clientId: "token-exchanger" },
+    downstream: { aud: "https://api.downstream.invalid", acceptedScope: "booking:read refund:write" },
+    story: { vertical: "airlines", brand: "AirGuard Airlines", captureStory: "Emma Hartley asks passenger-chat-agent to check a booking." },
     steps: 7,
   })),
   getInfo: vi.fn(async () => ({ source: "mock", realAvailable: false, realReason: "Set PINGONE_*", banner: "B" })),
@@ -30,9 +31,9 @@ beforeEach(() => { window.location.hash = ""; setJsonView("form"); });
 
 const GOOD_RUN = {
   ok: true, source: "mock",
-  inbound: { claims: { sub: "user.0042", scope: "openid profile checking:read transfer:write" } },
-  actor: { claims: { sub: "personal-agent" } },
-  delegated: { claims: { sub: "user.0042", act: { sub: "personal-agent" }, scope: "checking:read transfer:write" } },
+  inbound: { claims: { sub: "user.0042", scope: "openid profile booking:read refund:write" } },
+  actor: { claims: { sub: "passenger-chat-agent" } },
+  delegated: { claims: { sub: "user.0042", act: { sub: "passenger-chat-agent" }, scope: "booking:read refund:write" } },
   downstream: { delegatedStatus: 200, inboundStatus: 401, inboundWhy: "no act claim: a token that is not delegated does not name an agent" },
   delta: { subSame: true, audSame: true, scopeNarrowed: true, actAdded: true },
   leak: false,
@@ -122,13 +123,13 @@ test("Wire tab: each token's claims go through the shared JsonPane (Form, then t
   await user.click(screen.getByRole("link", { name: "Wire" }));
   const panes = await screen.findAllByTestId("wire-json");
   expect(panes).toHaveLength(3);
-  expect(panes[2]).toHaveTextContent("personal-agent");          // Form view: label + value per field
+  expect(panes[2]).toHaveTextContent("passenger-chat-agent");          // Form view: label + value per field
   expect(panes[2].tagName).toBe("DIV");
   await user.click(screen.getAllByRole("button", { name: "JSON" })[2]);
   const raw = screen.getAllByTestId("wire-json")[2];
   expect(raw.tagName).toBe("PRE");
   expect(raw).toHaveTextContent('"sub": "user.0042"');            // the JSON text
-  expect(raw).toHaveTextContent('"scope": "checking:read transfer:write"');
+  expect(raw).toHaveTextContent('"scope": "booking:read refund:write"');
   expect(raw.style.maxHeight).toBe("");
   expect(raw.style.overflow).toBe("");
 });
@@ -170,4 +171,12 @@ test("the lab version from /api/info reaches the TopMenu version button, and sta
   await user.selectOptions(screen.getByTestId("mode-select"), "real");
   await waitFor(() => expect(screen.getByTestId("mode-modal").dataset.mode).toBe("real"));
   expect(screen.getByTestId("version")).toHaveTextContent("9.8.7");
+});
+
+test("the default story names AirGuard Airlines and no other brand", async () => {
+  render(<App />);
+  const story = await screen.findByTestId("story");
+  expect(story).toHaveTextContent("AirGuard Airlines");
+  expect(story).toHaveTextContent("Emma Hartley asks passenger-chat-agent to check a booking.");
+  expect(document.body.textContent).not.toMatch(/Fabrikam|Northwind|Contoso|Meridian|bank|checking|transfer|balance/i);
 });

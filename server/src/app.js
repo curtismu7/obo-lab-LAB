@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { hostCheck, sameOriginWrites } from './safety.js';
 import { createHealth, DEMO } from './health.js';
+import { storyOf } from './cast.js';
 import { createWorld, personaOf, agentOf, exchangerOf, downstreamOf, jwtDecode } from './obo.js';
 import { createMode, MODES } from './mode.js';
 import { DIAGRAM_NAMES, loadDiagram } from './diagramData.js';
@@ -54,6 +55,7 @@ export function createApp({ health = createHealth(), mode = createMode(), world 
     banner: BANNER(mode.source()), source: mode.source(),
     persona: personaOf(), agent: agentOf(), exchanger: exchangerOf(),
     downstream: downstreamOf(),
+    story: storyOf(),
     workspaceId: 'default',
     steps: 7,
   }));

@@ -53,6 +53,10 @@ lsof -iTCP:7560 -sTCP:LISTEN -n -P
 PORT=<other port> npm start
 ```
 
+## The default story: AirGuard Airlines
+
+The Mock cast is AirGuard Airlines, a fictional airline (vertical `airlines`): the passenger Emma Hartley asks `passenger-chat-agent` to check a booking, the downstream host comes from the cast host `airguard`, and the Mock scopes are `booking:read` and `refund:write`. The older banking, healthcare and retail packs stay in `server/data/stories.json`; copy `customer.config.example.json` to `customer.config.json` and set `"vertical"` to pick one (an unknown id falls back to `airlines`). A pack sets the whole Mock world (brand, person, agent, downstream host, scopes and the lines the model sees), and a `cast` block in the config still overrides its names. Real mode is unchanged: the tokens, scopes and downstream come from your own tenant (`OBO_LAB_*`), and its default `OBO_LAB_SCOPE` stays `checking:read transfer:write`.
+
 ## Mock and Real modes (rule 19)
 
 A visible Mock / Real toggle sits in the header of every page; pressed = current mode, switching needs no restart. Real unconfigured: the Real button is disabled with a how-to tooltip and `POST /api/mode {source:"real"}` answers 409. Default source is Real if configured, else Mock; in this build a configured Real still fails with `network blocked` (see the top of this file). Switching reloads all data.
@@ -92,7 +96,7 @@ The suite pins: sub stays the person (impersonation mutant is killed), act is ad
 
 - **Port taken.** `PORT=<other port in 7560-7569> npm start`.
 - **Real button disabled.** Set the `PINGONE_*` + `OBO_LAB_*` variables in `~/Development/.env` and restart.
-- **Real run answers 502.** The tenant said no; the message carries the PingOne error verbatim (check the Worker app's grants and the exchange audience).
+- **Real run answers 502.** In this build the 502 comes from the netguard (`network blocked: auth.pingone.com`), not from PingOne. Where a tenant does answer, the message carries the PingOne error verbatim (check the Worker app's grants and the exchange audience).
 
 ## Ownership
 

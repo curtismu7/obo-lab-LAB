@@ -32,7 +32,7 @@ test('catalog describes the persona, agent, exchanger and downstream', async () 
   const r = await call(mk(), 'GET', '/api/catalog');
   assert.equal(r.status, 200);
   assert.equal(r.json.persona.sub, 'user.0042');
-  assert.equal(r.json.agent.clientId, 'personal-agent');
+  assert.equal(r.json.agent.clientId, 'passenger-chat-agent');
   assert.equal(r.json.workspaceId, 'default');
   assert.equal(r.json.steps, 7);
 });
@@ -53,7 +53,7 @@ test('decode returns claims for a mock token and refuses junk', async () => {
   const run = (await call(app, 'POST', '/api/run')).json;
   const ok = await call(app, 'POST', '/api/decode', { token: run.delegated.token });
   assert.equal(ok.status, 200);
-  assert.equal(ok.json.claims.act.sub, 'personal-agent');
+  assert.equal(ok.json.claims.act.sub, 'passenger-chat-agent');
   assert.equal((await call(app, 'POST', '/api/decode', { token: 'junk' })).status, 400);
 });
 

@@ -12,9 +12,9 @@ vi.mock("../lib/api.js", () => ({
   requestModeSwitch: vi.fn(),
   getCatalog: vi.fn(async () => ({
     banner: "B", source: "mock",
-    persona: { sub: "user.0042", clientId: "web-banking", inboundScope: "openid" },
-    agent: { clientId: "personal-agent" }, exchanger: { clientId: "token-exchanger" },
-    downstream: { aud: "https://api.downstream.invalid", acceptedScope: "checking:read" },
+    persona: { sub: "user.0042", clientId: "web-booking", inboundScope: "openid" },
+    agent: { clientId: "passenger-chat-agent" }, exchanger: { clientId: "token-exchanger" },
+    downstream: { aud: "https://api.downstream.invalid", acceptedScope: "booking:read" },
     steps: 7,
   })),
   getInfo: vi.fn(async () => ({ source: "mock", realAvailable: false, realReason: "x", banner: "B" })),
@@ -36,7 +36,7 @@ describe("return link", () => {
   });
 
   it("?from=customer-agent: the strip first in main, header Back in the shell bar TopMenu", async () => {
-    window.history.replaceState(null, "", "/?from=customer-agent&uc=UC-OBO&vertical=banking");
+    window.history.replaceState(null, "", "/?from=customer-agent&uc=UC-OBO&vertical=airlines");
     render(<App />);
     const note = await screen.findByRole("note", NOTE);
     expect(note.textContent).toContain("UC-OBO");
