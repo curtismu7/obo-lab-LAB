@@ -9,9 +9,15 @@ import VerifyMark from "./components/VerifyMark.jsx";
 import ReturnLink from "./return-link/ReturnLink.jsx";
 import RunTab from "./tabs/RunTab.jsx";
 import TopMenu from "./top-menu/TopMenu.jsx";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
 export const TABS = [["run", "Run"], ["wire", "Wire"]];
-export const FALLBACK_BANNER = "MOCK mode. SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network.";
+// The Real-or-mock modal's lines. Real: a run calls the owner's PingOne tenant (steps 2 and 3: client credentials, then the RFC 8693 exchange, both
+// on the PingOne auth host) and the owner's downstream URL (steps 5 and 6). The server permits exactly those two non-loopback hosts, only while a run is in flight.
+export const MODE_LINES = {
+  mock: "SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network: nothing leaves this machine. Tokens are mock and labelled.",
+  real: "Your own PingOne tenant. This server sends the Worker credentials and your person token to the PingOne auth host (client credentials, then the token exchange), then the delegated token and your own token to your downstream URL. Only those two non-loopback hosts are reachable, and only during a run. The secret and token bodies stay on the server; the page shows claims and hashes.",
+};
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };
 const tabFromHash = () => { const id = window.location.hash.replace(/^#\/?/, "").split("?")[0]; return TABS.some(([t]) => t === id) ? id : "run"; };
@@ -54,13 +60,13 @@ export default function App() {
   const onRun = useCallback(async () => {
     setBusy(true); setError(null);
     try {
-      const r = await runObo();
+      const r = await runObo(info?.source === "real" ? "real" : "mock");
       setRun(r);
       setAnnounce(r.ok ? `Run passed: downstream ${r.downstream.delegatedStatus} for the delegated token, ${r.downstream.inboundStatus} for your own.` : `Run refused at step ${r.failedStep}.`);
     } catch (e) { setError(e.message); }
     setAttempt((n) => n + 1);
     setBusy(false);
-  }, []);
+  }, [info?.source]);
 
   const onMode = useCallback(async (next) => {
     try {
@@ -77,16 +83,17 @@ export default function App() {
     setAnnounce("Agent client revoked. Run again to see the refusal at step 2.");
   }, []);
 
-  const banner = info?.banner ?? FALLBACK_BANNER;
+  // One element for both returns (same key), so the loading return and the loaded return never remount it. Until /api/info answers it shows nothing (mode null).
+  const modeModal = <ModeModal key="mode-modal" mode={info ? (info.source === "real" ? "real" : "mock") : null} lines={MODE_LINES} storageKey="obol-mode" />;
 
   if (loadError || !catalog) {
     return (
       <>
         <a className="skip" href="#main">Skip to content</a>
         <main className="page" id="main" tabIndex={-1}>
-          <p className="banner">{FALLBACK_BANNER}</p>
           {loadError ? <p className="alert" role="alert">Could not reach the lab server: {loadError}</p> : <p className="muted" role="status">Loading the delegation lab...</p>}
         </main>
+        {modeModal}
       </>
     );
   }
@@ -99,8 +106,8 @@ export default function App() {
           <span className="shell-logo" aria-hidden="true">OBO</span>
           <h1>OBO Delegation Inspector LAB</h1>
           {info?.source === "real"
-            ? <span className="shell-badge shell-badge--real" data-testid="mode-badge">Real<span className="sr-only">: runs against your configured PingOne tenant</span></span>
-            : <span className="shell-badge" data-testid="mode-badge">Mock<span className="sr-only">: in-process mock issuer, exchanger and downstream, no tenant contacted</span></span>}
+            ? <span className="shell-badge shell-badge--real" data-testid="mode-badge">Real<span className="sr-only">: runs call your own PingOne tenant and your downstream URL</span></span>
+            : <span className="shell-badge" data-testid="mode-badge">Mock<span className="sr-only">: in-process mock issuer, exchanger and downstream, nothing leaves this machine</span></span>}
         </span>
         <nav className="shell-nav" aria-label="Tabs">
           {TABS.map(([id, label]) => <a key={id} href={`#/${id}`} aria-current={tab === id ? "page" : undefined}>{label}</a>)}
@@ -121,7 +128,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main className="page" id="main" tabIndex={-1}>
-        <p className="banner" data-testid="banner">{banner}</p>
         <ReturnLink app="obo-lab" />
         {tab === "run"
           ? <RunTab catalog={catalog} run={run} busy={busy} error={error} onRun={onRun} onRevoke={onRevoke} source={info?.source} attempt={attempt} />
@@ -130,6 +136,7 @@ export default function App() {
       <footer><p className="muted small">Delegation, not impersonation: sub stays the person, act names the agent, aud and scope narrow. Tokens are one input to enforcement — the act claim is what the downstream checks.</p></footer>
       <div aria-live="polite" className="sr-only">{announce}</div>
       <TalkTrackDialog isOpen={talkOpen} onClose={() => setTalkOpen(false)} talk={talk} />
+      {modeModal}
 
     </>
   );

@@ -1,6 +1,6 @@
 # Live checks (optional, owner only)
 
-Nothing in this repo talks to a real authorization server, gateway or tenant, and the tests prove it (netguard). This page is for the owner who wants to compare the mock with real products. **It is instructions only: no script in this repo runs any of it, and the agent that built this repo never ran it.** Run it from your own shell. Never paste tenant ids, client ids, hostnames, keys or tokens into this repo, its issues or its commit messages.
+Mock talks to no real authorization server, gateway or tenant, and the tests prove it (netguard); the Real run's own tests use stubs, not a tenant. This page is for the owner who wants to compare the mock with real products. **It is instructions only: no script in this repo runs any of it, and the agent that built this repo never ran it.** Run it from your own shell. Never paste tenant ids, client ids, hostnames, keys or tokens into this repo, its issues or its commit messages.
 
 **Read-only first.** Every check sends at most one call with a token you already own, to a test environment. Anything that creates, changes or revokes configuration is owner-only and listed last.
 

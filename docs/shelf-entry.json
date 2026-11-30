@@ -5,7 +5,7 @@
       "name": "OBO Delegation Inspector LAB",
       "catalogId": "D111",
       "kind": "Demo",
-      "description": "Seven steps of on-behalf-of delegation: the person's token and the agent's client-credentials token go into an RFC 8693 exchange, and one delegated token comes out — sub kept, act added, aud and scope narrowed. The downstream accepts the delegated token and refuses the person's own. Mock engine or your own PingOne tenant (Mock/Real toggle).",
+      "description": "Seven steps of on-behalf-of delegation: the person's token and the agent's client-credentials token go into an RFC 8693 exchange, and one delegated token comes out — sub kept, act added, aud and scope narrowed. The downstream accepts the delegated token and refuses the person's own. Mock engine, in-process. A Real toggle runs the same steps against your own PingOne tenant and downstream URL (only those two non-loopback hosts, only while a run is in flight); Mock makes no outbound call.",
       "url": "http://localhost:7560",
       "healthPath": "/api/health",
       "composeFile": "obo-lab/docker-compose.yml",
@@ -16,7 +16,7 @@
         "authorization-policy",
         "simulated"
       ],
-      "notes": "Host-run: ./scripts/run.sh (port 7560). Mock: no tenant, no credentials. Real: PINGONE_* + OBO_LAB_* in ~/Development/.env (owner-set). Docker: HOST_PORT=7560 docker compose up --build -d (published on 127.0.0.1 only). composeFile is relative to the demo root."
+      "notes": "Host-run: ./scripts/run.sh (port 7560). Mock: no tenant, no credentials. Real: PINGONE_* + OBO_LAB_* in ~/Development/.env (owner-set); a Real run reaches only the PingOne auth host and your downstream, only while it runs. Docker: HOST_PORT=7560 docker compose up --build -d (published on 127.0.0.1 only). composeFile is relative to the demo root."
     }
   ],
   "pingProducts": [

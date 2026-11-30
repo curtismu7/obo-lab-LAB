@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getRunObservability } from "./api.js";
+import { getRunObservability, runObo } from "./api.js";
 
 const answer = (status, body, json = true) => vi.stubGlobal("fetch", vi.fn(async () => ({ ok: status < 400, status, json: async () => { if (!json) throw new SyntaxError("not json"); return body; } })));
 afterEach(() => vi.unstubAllGlobals());
@@ -26,5 +26,14 @@ describe("getRunObservability", () => {
   it("a failing status with no JSON body throws, so the panel says it could not reach the server", async () => {
     answer(502, null, false);
     await expect(getRunObservability()).rejects.toThrow("HTTP 502");
+  });
+});
+
+describe("runObo", () => {
+  it("posts the mode the page shows as {source}, and surfaces the server's 409 message", async () => {
+    const f = vi.fn(async () => ({ ok: false, status: 409, json: async () => ({ error: "mock_mode", message: "The lab is in Mock mode" }) }));
+    vi.stubGlobal("fetch", f);
+    await expect(runObo("real")).rejects.toThrow(/The lab is in Mock mode/);
+    expect(f).toHaveBeenCalledWith("/api/run", expect.objectContaining({ method: "POST", body: JSON.stringify({ source: "real" }) }));
   });
 });

@@ -81,7 +81,9 @@ export function realEvent(a) {
     }
   } else if (a.redirected) {
     outcome = 'info';
-    message = `The downstream answered HTTP ${a.status} to ${s.what} after a redirect, so the answer may come from another page and is not read as a decision.`;
+    message = a.status >= 300 && a.status < 400
+      ? `The downstream answered HTTP ${a.status} to ${s.what} with a redirect, which the lab does not follow, so it is not read as a decision.`
+      : `The downstream answered HTTP ${a.status} to ${s.what} after a redirect, so the answer may come from another page and is not read as a decision.`;
   } else if (a.status >= 200 && a.status < 300 && !a.parsed) {
     outcome = 'info';
     message = `The downstream answered HTTP ${a.status} to ${s.what}, but its body could not be read as JSON, so it is not read as a decision.`;

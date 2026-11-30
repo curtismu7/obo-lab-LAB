@@ -4,7 +4,7 @@ import { netguardSelfTest } from './netguard.js';
 import { createWorld, personaOf, agentOf, downstreamOf } from './obo.js';
 import { cast } from './cast.js';
 import { createMode } from './mode.js';
-import { realConfigured } from './realPingOne.js';
+import { realConfigured, realHosts } from './realPingOne.js';
 
 export async function runChecks({ env = process.env } = {}) {
   const checks = [];
@@ -40,10 +40,11 @@ export async function runChecks({ env = process.env } = {}) {
   } catch (e) { add('obo-run', 'fail', e.message); }
 
   const modeState = createMode({ env });
+  const hosts = realHosts(env);
   add('mode', 'pass', realConfigured(env)
-    ? `Mock and Real: your PingOne tenant is configured; the toggle switches without a restart. Default source: ${modeState.source()}.`
-    : 'Mock and Real toggle present; Real is not configured (set PINGONE_* + OBO_LAB_* in ~/Development/.env), so the Real button is disabled with the how-to. Default: Mock.');
-  add('tenant', 'pass', 'mock only by default: no tenant, no credentials, no outbound network (Real mode makes exactly the configured PingOne + downstream calls)');
+    ? `Mock and Real: Real settings are complete and the toggle switches without a restart. A Real run calls PingOne and the downstream, and the netguard permits ${hosts.length ? hosts.join(' and ') : 'only loopback hosts'} for the length of that run (no other host, no other time). Default source: ${modeState.source()}.`
+    : 'Mock and Real toggle present; Real settings are incomplete (set PINGONE_* + OBO_LAB_* in ~/Development/.env), so the Real button is disabled with the how-to tooltip. Default: Mock.');
+  add('tenant', 'pass', 'the doctor contacts no tenant and makes no outbound call. Mock makes none either: the netguard refuses every non-loopback host. Only a Real run takes a permit, for its two non-loopback hosts, and releases it when the run ends');
   try { const { DIAGRAM_NAMES, loadDiagram } = await import('./diagramData.js'); for (const n of DIAGRAM_NAMES) loadDiagram(n); add('diagrams', 'pass', `${DIAGRAM_NAMES.length} diagram(s) are valid diagram-studio/1 data, loaded by name`); }
   catch (e) { add('diagrams', 'fail', e.message); }
   return checks;
