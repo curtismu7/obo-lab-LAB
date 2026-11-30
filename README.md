@@ -8,7 +8,7 @@ An AI agent acts for a signed-in person, but it must never hold that person's to
 
 ## What is simulated
 
-**Everything here is SIMULATED.** In Mock mode: in-process mock issuer (HS256 fixture key), mock exchanger and mock downstream; every token is mock and labelled. **Real mode** is written to run against your own PingOne tenant (token bodies stay on the server: claims and sha256/8 hashes only; the Worker secret is never displayed), but this build's network guard refuses every non-loopback host, so today a Real run fails with `network blocked` and nothing leaves the machine.
+**Everything here is SIMULATED.** In Mock mode: in-process mock issuer (HS256 fixture key), mock exchanger and mock downstream; every token is mock and labelled. **Real mode** runs against your own PingOne tenant: this server POSTs the Worker client's credentials and your person token to the PingOne auth host (client credentials, then the RFC 8693 exchange), then sends the delegated token and your own token to your downstream URL. Token bodies and the Worker secret stay on the server (the page shows claims and sha256/8 hashes only). The network guard stays on: a Real run is allowed to reach only those two hosts, and only while it runs; Mock makes no outbound call at all. Real has only been tested against stubs, not a live tenant.
 
 **Everything here is SIMULATED in Mock mode** — the page opens on a MOCK modal that says so (once per mode per session); the header badge stays on screen and keeps naming the mode.
 
@@ -42,7 +42,7 @@ Each decision also leaves one stdout line from the lab's own server: `<iso> obo-
 ## Settings file
 
 Real mode reads the ONE shared settings file `~/Development/.env` (never a per-app file):
-`PINGONE_ENVIRONMENT_ID`, Worker app client id + secret, `OBO_LAB_PERSON_TOKEN` (a real person access token from your own sign-in — agents never sign a person in), `OBO_LAB_AUDIENCE`, `OBO_LAB_SCOPE`, `OBO_LAB_DOWNSTREAM`, optional `OBO_LAB_AGENT_SCOPE`. See `.env.example`.
+`PINGONE_ENVIRONMENT_ID`, Worker app client id + secret, `OBO_LAB_PERSON_TOKEN` (a real person access token from your own sign-in — agents never sign a person in), `OBO_LAB_AUDIENCE`, `OBO_LAB_DOWNSTREAM` (https, or http on loopback), optional `OBO_LAB_SCOPE`, `OBO_LAB_AGENT_SCOPE` and `PINGONE_AUTH_HOST` (the region's auth host, default `auth.pingone.com`; `auth.pingone.eu`, `.asia` or `.ca` for a tenant there). The Real button is enabled only when every required one is present and well-formed. See `.env.example`.
 
 ## Ports, and what to do if the port is taken
 
@@ -59,7 +59,7 @@ The Mock cast is AirGuard Airlines, a fictional airline (vertical `airlines`): t
 
 ## Mock and Real modes (rule 19)
 
-A visible Mock / Real toggle sits in the header of every page; pressed = current mode, switching needs no restart. Real unconfigured: the Real button is disabled with a how-to tooltip and `POST /api/mode {source:"real"}` answers 409. Default source is Real if configured, else Mock; in this build a configured Real still fails with `network blocked` (see the top of this file). Switching reloads all data.
+A visible Mock / Real toggle sits in the header of every page; pressed = current mode, switching needs no restart. Real unconfigured: the Real button is disabled with a how-to tooltip and `POST /api/mode {source:"real"}` answers 409. Default source is Real if configured, else Mock. `POST /api/run` accepts an optional `{source}`: a Real request while the lab is in Mock answers `409 mock_mode` before any setting is read or any call is made (the page sends the mode it shows). Switching reloads all data.
 
 ## Health, doctor and reset
 
@@ -95,8 +95,9 @@ The suite pins: sub stays the person (impersonation mutant is killed), act is ad
 ## Troubleshooting
 
 - **Port taken.** `PORT=<other port in 7560-7569> npm start`.
-- **Real button disabled.** Set the `PINGONE_*` + `OBO_LAB_*` variables in `~/Development/.env` and restart.
-- **Real run answers 502.** In this build the 502 comes from the netguard (`network blocked: auth.pingone.com`), not from PingOne. Where a tenant does answer, the message carries the PingOne error verbatim (check the Worker app's grants and the exchange audience).
+- **Real button disabled.** Set the `PINGONE_*` + `OBO_LAB_*` variables in `~/Development/.env` (all the required ones, well-formed) and restart; hover the button for what is missing.
+- **Real run answers 502.** The message carries the PingOne error verbatim (check the Worker app's grants and the exchange audience), or `network blocked: <host>` if the run tried a host its settings do not name (for example a downstream that redirects elsewhere), or a connection error to the PingOne auth host (check `PINGONE_AUTH_HOST` matches your tenant's region).
+- **Run answers 409 `mock_mode`.** The page showed Real but the lab is in Mock (another tab switched it). Switch to Real and run again.
 
 ## Ownership
 

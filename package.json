@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "OBO Delegation Inspector LAB: seven steps of on-behalf-of delegation (RFC 8693 token exchange) in an in-process mock. Real mode is written for your own PingOne tenant but this build's netguard blocks the call, so a Real run fails with network blocked.",
+  "description": "OBO Delegation Inspector LAB: seven steps of on-behalf-of delegation (RFC 8693 token exchange) in an in-process mock. Real mode calls your own PingOne tenant and your downstream URL (only those two hosts, only while a run is in flight); Mock makes no outbound call.",
   "license": "MIT",
   "workspaces": [
     "server",

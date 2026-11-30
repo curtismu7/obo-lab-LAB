@@ -15,7 +15,8 @@ export const getInfo = () => getJson("/api/info");
 // Rule 19: switch the runtime mode. Real unconfigured -> 409 with the server's how-to message.
 export const requestModeSwitch = (source) => postJson("/api/mode", { source });
 export const resetServer = () => postJson("/api/reset");
-export const runObo = () => postJson("/api/run");
+// The page names the mode it shows; the server refuses (409) a run whose mode is not the lab's current one, so a Mock page never starts a Real run.
+export const runObo = (source) => postJson("/api/run", { source });
 // Rule 23: a server error answers { error, message }; hand that to the panel instead of a bare "HTTP 500". An answer that is neither a
 // run record nor a structured error (a 200 with an HTML page, say) is an error too, never the "Run the demo" empty state.
 export async function getRunObservability() {

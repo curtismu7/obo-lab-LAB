@@ -12,11 +12,11 @@ import TopMenu from "./top-menu/TopMenu.jsx";
 import ModeModal from "./mode-modal/ModeModal.jsx";
 
 export const TABS = [["run", "Run"], ["wire", "Wire"]];
-// The Real-or-mock modal's lines. Real: the lab would call the owner's PingOne tenant (steps 2 and 3) and the owner's downstream URL, but index.js installs the netguard with
-// no allowed host, so every non-loopback call is refused and a Real run answers 502 "network blocked: auth.pingone.com". Said as it is; unblocking it is the owner's call.
+// The Real-or-mock modal's lines. Real: a run calls the owner's PingOne tenant (steps 2 and 3: client credentials, then the RFC 8693 exchange, both
+// on the PingOne auth host) and the owner's downstream URL (steps 5 and 6). The server permits exactly those two hosts, only while a run is in flight.
 export const MODE_LINES = {
-  mock: "SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network. Tokens are mock and labelled.",
-  real: "Real is selected, but this build cannot reach PingOne: every Real run fails with \"network blocked\". Nothing leaves this machine and no token reaches the model; switch to Mock to run the demo.",
+  mock: "SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network: nothing leaves this machine. Tokens are mock and labelled.",
+  real: "Your own PingOne tenant. This server sends the Worker credentials and your person token to the PingOne auth host (client credentials, then the token exchange), then the delegated token and your own token to your downstream URL. Only those two hosts are reachable, and only during a run. The secret and token bodies stay on the server; the page shows claims and hashes.",
 };
 const read = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not remembered */ } };
@@ -60,13 +60,13 @@ export default function App() {
   const onRun = useCallback(async () => {
     setBusy(true); setError(null);
     try {
-      const r = await runObo();
+      const r = await runObo(info?.source === "real" ? "real" : "mock");
       setRun(r);
       setAnnounce(r.ok ? `Run passed: downstream ${r.downstream.delegatedStatus} for the delegated token, ${r.downstream.inboundStatus} for your own.` : `Run refused at step ${r.failedStep}.`);
     } catch (e) { setError(e.message); }
     setAttempt((n) => n + 1);
     setBusy(false);
-  }, []);
+  }, [info?.source]);
 
   const onMode = useCallback(async (next) => {
     try {
@@ -106,8 +106,8 @@ export default function App() {
           <span className="shell-logo" aria-hidden="true">OBO</span>
           <h1>OBO Delegation Inspector LAB</h1>
           {info?.source === "real"
-            ? <span className="shell-badge shell-badge--real" data-testid="mode-badge">Real<span className="sr-only">: selected, but this build blocks the PingOne call, so every Real run fails</span></span>
-            : <span className="shell-badge" data-testid="mode-badge">Mock<span className="sr-only">: in-process mock issuer, exchanger and downstream, no tenant contacted</span></span>}
+            ? <span className="shell-badge shell-badge--real" data-testid="mode-badge">Real<span className="sr-only">: runs call your own PingOne tenant and your downstream URL</span></span>
+            : <span className="shell-badge" data-testid="mode-badge">Mock<span className="sr-only">: in-process mock issuer, exchanger and downstream, nothing leaves this machine</span></span>}
         </span>
         <nav className="shell-nav" aria-label="Tabs">
           {TABS.map(([id, label]) => <a key={id} href={`#/${id}`} aria-current={tab === id ? "page" : undefined}>{label}</a>)}

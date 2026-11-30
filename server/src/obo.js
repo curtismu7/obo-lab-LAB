@@ -1,5 +1,5 @@
-// The OBO delegation engine, mock only in Mock mode. Real mode talks to your own PingOne tenant
-// (PINGONE_ENVIRONMENT_ID + worker credentials from the shared ~/Development/.env; owner-verified).
+// The OBO delegation engine: the in-process mock, used only in Mock mode (zero outbound calls, no netguard permit). Real mode does not
+// use it: realPingOne.js calls your own PingOne tenant and your downstream (settings from the shared ~/Development/.env).
 //
 // The seven steps mirror AI-DEMO2's /personal-agent?tab=obo run:
 //   1. signed-in user's token (the subject)

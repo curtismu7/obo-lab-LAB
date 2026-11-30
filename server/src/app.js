@@ -20,7 +20,7 @@ import { shelfInfo } from './shelfLink.js';
 const WEB_DIST = process.env.WEB_DIST || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../web/dist');
 const bad = (res, message, status = 400) => res.status(status).json({ error: status === 404 ? 'not_found' : 'bad_request', message });
 export const BANNER = (source) => source === 'real'
-  ? 'REAL mode: selected, but this build cannot reach PingOne: every Real run fails with "network blocked". Nothing leaves this machine and no token reaches the model; switch to Mock to run the demo.'
+  ? 'REAL mode: a run calls your own PingOne tenant (client credentials, then the token exchange) and your downstream URL. Only those two hosts are reachable, and only during a run. The Worker secret and token bodies stay on this server; the page shows claims and sha256 hashes.'
   : 'MOCK mode. SIMULATED: in-process mock issuer, mock exchanger and mock downstream. No tenant, no outbound network. Tokens are mock and labelled.';
 
 export function createApp({ health = createHealth(), mode = createMode(), world = createWorld(), env = process.env, runLog = createRunLog(), real = realRun } = {}) {
@@ -61,8 +61,14 @@ export function createApp({ health = createHealth(), mode = createMode(), world 
   }));
 
   // The run: 7 steps, mock engine or your real tenant. Every decision it makes is logged once (rule 27) and kept for /api/run-observability.
+  // The body may name the mode the caller means to run in ({source}). A mismatch is refused here, before any setting is read, any
+  // netguard permit is taken or any network call is made: a Real request never runs while the lab is in Mock, and a Mock request never turns into a Real run.
   api.post('/run', async (req, res) => {
+    const asked = req.body?.source;
+    if (asked !== undefined && !MODES.includes(asked)) return bad(res, 'body, when it names a mode, must be {"source": "mock" or "real"}');
     const source = mode.source();
+    if (asked === 'real' && source !== 'real') return res.status(409).json({ error: 'mock_mode', message: 'The lab is in Mock mode, so a Real run was refused. Nothing was read and nothing left this machine. Switch to Real first.' });
+    if (asked === 'mock' && source === 'real') return res.status(409).json({ error: 'real_mode', message: 'The lab is in Real mode, so a Mock run was refused. Switch to Mock first.' });
     const ws = workspaceId(req);
     const log = runLog.begin(ws, source);
     let status = 200; let body;

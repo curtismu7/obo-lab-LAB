@@ -85,7 +85,7 @@ test('every mode-bearing surface says what is simulated and names the mode (plac
   assert.match(read('web/index.html'), /MOCK mode\. SIMULATED/);
   assert.match(read('server/src/app.js'), /MOCK mode\. SIMULATED/);
   assert.match(read('web/src/App.jsx'), /MODE_LINES = \{\s+mock: "SIMULATED: in-process mock issuer/);
-  assert.match(read('web/src/App.jsx'), /real: "Real is selected, but this build cannot reach PingOne: every Real run fails with/);
+  assert.match(read('web/src/App.jsx'), /real: "Your own PingOne tenant\. This server sends the Worker credentials and your person token to the PingOne auth host/);
 });
 
 test('hygiene: every host in every tracked text file is reserved, no keys or literal JWTs, no tenant-looking ids, no mermaid', () => {

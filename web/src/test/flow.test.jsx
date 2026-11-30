@@ -98,7 +98,7 @@ test("while the lab loads or cannot be reached the modal shows nothing (no mode 
   expect(screen.queryByTestId("mode-modal")).toBeNull();
 });
 
-test("a Real lab shows no modal until /api/info answers, then REAL with the Real line (this build cannot reach PingOne; switch to Mock)", async () => {
+test("a Real lab shows no modal until /api/info answers, then REAL with the Real line (what goes to PingOne and the downstream, what stays on the server)", async () => {
   let release;
   getInfo.mockImplementationOnce(() => new Promise((r) => { release = () => r({ source: "real", realAvailable: true, banner: "B" }); }));
   render(<App />);
@@ -106,11 +106,42 @@ test("a Real lab shows no modal until /api/info answers, then REAL with the Real
   expect(screen.queryByTestId("mode-modal")).toBeNull();
   release();
   await waitFor(() => expect(screen.getByTestId("mode-modal").dataset.mode).toBe("real"));
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/REAL/);
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/this build cannot reach PingOne: every Real run fails with "network blocked"/);
-  expect(screen.getByTestId("mode-modal")).toHaveTextContent(/Nothing leaves this machine and no token reaches the model; switch to Mock to run the demo/);
-  expect(screen.getByTestId("mode-modal")).not.toHaveTextContent(/runs against your/);
-  expect(screen.getByTestId("mode-modal")).not.toHaveTextContent(/Tokens are shown/);
+  const modal = screen.getByTestId("mode-modal");
+  expect(modal).toHaveTextContent(/REAL/);
+  expect(modal).toHaveTextContent(/Your own PingOne tenant/);
+  expect(modal).toHaveTextContent(/sends the Worker credentials and your person token to the PingOne auth host \(client credentials, then the token exchange\), then the delegated token and your own token to your downstream URL/);
+  expect(modal).toHaveTextContent(/Only those two hosts are reachable, and only during a run/);
+  expect(modal).toHaveTextContent(/The secret and token bodies stay on the server; the page shows claims and hashes/);
+  expect(modal).not.toHaveTextContent(/network blocked|cannot reach PingOne|switch to Mock/);
+  expect(screen.getByTestId("mode-badge")).toHaveTextContent(/runs call your own PingOne tenant and your downstream URL/);
+  expect(screen.getByTestId("mode-badge")).not.toHaveTextContent(/blocks|fails/);
+});
+
+test("a run names the mode the page shows, so a Mock page can never start a Real run (the server answers 409 otherwise)", async () => {
+  runObo.mockResolvedValue(GOOD_RUN);
+  const user = userEvent.setup();
+  const { unmount } = render(<App />);
+  await screen.findByTestId("obo-run");
+  await user.click(screen.getByTestId("obo-run"));
+  await waitFor(() => expect(runObo).toHaveBeenLastCalledWith("mock"));
+  unmount();
+  getInfo.mockResolvedValueOnce({ source: "real", realAvailable: true, banner: "B" });
+  render(<App />);
+  await waitFor(() => expect(screen.getByTestId("mode-badge")).toHaveTextContent(/Real/));
+  await user.click(screen.getByTestId("obo-run"));
+  await waitFor(() => expect(runObo).toHaveBeenLastCalledWith("real"));
+  runObo.mockReset();
+});
+
+test("a Real run does not claim a leak scan it did not run", async () => {
+  runObo.mockResolvedValueOnce({ ...GOOD_RUN, source: "real", real: true, leak: false, tokensRedacted: true });
+  const user = userEvent.setup();
+  render(<App />);
+  await screen.findByTestId("obo-run");
+  await user.click(screen.getByTestId("obo-run"));
+  await waitFor(() => expect(screen.getByTestId("steps")).toBeTruthy());
+  expect(screen.getByTestId("steps")).toHaveTextContent(/Leak scan: not performed in Real/);
+  expect(screen.getByTestId("steps")).not.toHaveTextContent(/no token in anything a model would see/);
 });
 
 test("Wire tab: each token's claims go through the shared JsonPane (Form, then the exact JSON), no scroll cap", async () => {
