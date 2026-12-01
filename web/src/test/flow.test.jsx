@@ -51,12 +51,11 @@ test("run renders the seven steps, the diff table, and the downstream refusal", 
   expect(screen.getByTestId("delta")).toBeTruthy();
 });
 
-test("rule 19: the mode select shows Mock; Real disabled with how-to when unconfigured", async () => {
+test("rule 19: the mode control shows Mock pressed; Real disabled with how-to when unconfigured", async () => {
   render(<App />);
   await screen.findByTestId("obo-run");
-  const select = screen.getByTestId("mode-select");
-  expect(select).toHaveValue("mock");
-  expect(screen.getByRole("option", { name: "Real" })).toBeDisabled();
+  expect(screen.getByTestId("mode-mock")).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByTestId("mode-real")).toHaveAttribute("aria-disabled", "true");
 });
 
 test("a refused run (revoked agent) shows the step and the reason", async () => {
@@ -199,7 +198,7 @@ test("the lab version from /api/info reaches the TopMenu version button, and sta
   await screen.findByTestId("obo-run");
   expect(await screen.findByTestId("version")).toHaveTextContent("9.8.7");
   requestModeSwitch.mockResolvedValueOnce({ source: "real", realAvailable: true, banner: "REAL B", version: "9.8.7" });
-  await user.selectOptions(screen.getByTestId("mode-select"), "real");
+  await user.click(screen.getByTestId("mode-real"));
   await waitFor(() => expect(screen.getByTestId("mode-modal").dataset.mode).toBe("real"));
   expect(screen.getByTestId("version")).toHaveTextContent("9.8.7");
 });
