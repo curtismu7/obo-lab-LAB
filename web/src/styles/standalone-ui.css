@@ -714,6 +714,16 @@ button[aria-pressed="true"] {
 .shell-bar .seg button {
   color: color-mix(in srgb, var(--on-box) 80%, transparent);
 }
+/* An unpressed Mode segment has no surface of its own on the dark bar. Page-coloured button rules (button[aria-disabled]
+   here, and `.top-menu button` in labs that load top-menu.css after this sheet) painted a light one, which hid the word in
+   the light theme. Header row only: the View popover and phone sheet are page-coloured panels. */
+.shell-bar .top-menu__row .seg button:not([aria-pressed="true"]) {
+  background: transparent;
+}
+/* Locked (Real not configured): the bar's text colour; the lock icon and top-menu's dimming still say it is locked. */
+.shell-bar .top-menu__row .seg button[aria-disabled="true"]:not([aria-pressed="true"]) {
+  color: var(--on-box);
+}
 .shell-bar .seg button[aria-pressed="true"] {
   background: color-mix(in srgb, var(--on-box) 16%, transparent);
   color: var(--on-box);
