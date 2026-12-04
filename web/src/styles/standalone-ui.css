@@ -926,7 +926,7 @@ a.notice__act { display: inline-flex; align-items: center; text-decoration: none
 .now b { font-weight: var(--w-bold); color: var(--text); }
 .now .chip { flex: none; }
 
-.card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-lg); padding: var(--s-4); display: grid; gap: var(--s-3); min-width: 0; overflow-wrap: anywhere; }
+.card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--r-lg); padding: var(--s-4); display: grid; gap: var(--s-3); align-content: start; min-width: 0; overflow-wrap: anywhere; }
 .card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .card-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .kv { display: grid; gap: 6px var(--s-4); margin: 0; font-size: var(--fs-sm); }
