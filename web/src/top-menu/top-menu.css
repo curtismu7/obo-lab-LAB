@@ -100,6 +100,31 @@
   min-width: 5.5rem;
 }
 
+/* The Vertical picker lines up with the bar's buttons (2026-12-05). The page's form rules reached
+   into the bar: `label { margin-top: 8px }`, `label > select { margin-top: 4px }` and the page's
+   select size (40px in some labs, 32px in others) inside a 32px label, so the picker sat 2-8px lower
+   than the 36px .tbtn buttons beside it.
+   Margins: three classes, so the reset outranks a lab's `label:not(.inline):not(.check) > select`.
+   Size: two classes only, so the page's `select { min-height: 40px }` loses but a lab's own
+   `.shell-bar .top-menu__ctl select { min-height: ... }` (loaded later) still sets its picker's size.
+   The heights follow the bar's buttons: 32px, and 36px from a 600px bar up (as .shell-bar .tbtn). */
+.top-menu .top-menu__row .top-menu__ctl {
+  height: auto;
+  margin: 0;
+}
+.top-menu .top-menu__row .top-menu__ctl > select {
+  margin: 0;
+}
+.top-menu .top-menu__ctl > select {
+  min-height: 32px;
+  padding-block: 0;
+}
+@container shell (min-width: 600px) {
+  .top-menu .top-menu__ctl > select {
+    min-height: 36px;
+  }
+}
+
 /* The one primary in the bar: Sign in. */
 .top-menu button.top-menu__signin {
   background: var(--accent-gradient);
