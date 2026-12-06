@@ -53,9 +53,9 @@ lsof -iTCP:7560 -sTCP:LISTEN -n -P
 PORT=<other port> npm start
 ```
 
-## The default story: AirGuard Airlines
+## The default story: PingAir Airlines
 
-The Mock cast is AirGuard Airlines, a fictional airline (vertical `airlines`): the passenger Emma Hartley asks `passenger-chat-agent` to check a booking, the downstream host comes from the cast host `airguard`, and the Mock scopes are `booking:read` and `refund:write`. The older banking, healthcare and retail packs stay in `server/data/stories.json`; copy `customer.config.example.json` to `customer.config.json` and set `"vertical"` to pick one (an unknown id falls back to `airlines`). A pack sets the whole Mock world (brand, person, agent, downstream host, scopes and the lines the model sees), and a `cast` block in the config still overrides its names. Real mode is unchanged: the tokens, scopes and downstream come from your own tenant (`OBO_LAB_*`), and its default `OBO_LAB_SCOPE` stays `checking:read transfer:write`.
+The Mock cast is PingAir Airlines, a fictional airline (vertical `airlines`): the passenger Emma Hartley asks `passenger-chat-agent` to check booking PGA214, the downstream host comes from the shared brand host `pingair`, and the Mock scopes are `booking:read` and `refund:write`. The unchanged `server/src/brand/` package supplies the airline name, host and flight number. The older banking, healthcare and retail packs stay in `server/data/stories.json`; copy `customer.config.example.json` to `customer.config.json` and set `"vertical"` to pick one (an unknown id falls back to `airlines`). A pack sets the whole Mock world (brand, person, agent, downstream host, scopes and the lines the model sees), and a `cast` block in the config still overrides its names. Remove the override to restore PingAir Airlines. Real mode is unchanged: the tokens, scopes and downstream come from your own tenant (`OBO_LAB_*`), and its default `OBO_LAB_SCOPE` stays `checking:read transfer:write`.
 
 ## Mock and Real modes (rule 19)
 

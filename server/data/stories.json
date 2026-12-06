@@ -7,16 +7,13 @@
       "captureStory": "{{cast.personName}} asks {{cast.agentId}} to check a booking. The agent exchanges the passenger's token for its own delegated token (RFC 8693, sub kept, act added). The downstream booking API accepts the delegated token and refuses the passenger's original one.",
       "world": {
         "cast": {
-          "brand": "AirGuard Airlines",
           "personName": "Emma Hartley",
-          "agentId": "passenger-chat-agent",
-          "host": "airguard"
+          "agentId": "passenger-chat-agent"
         },
         "clientId": "web-booking",
         "inboundScope": "openid profile booking:read booking:write refund:write",
         "acceptedScope": "booking:read refund:write",
         "visibleToModel": [
-          "Your booking AG 214 to Lisbon departs 09:40 on 3 Dec.",
           "Your last refund was $50 for the seat upgrade, on 28 Oct."
         ]
       }
