@@ -1,4 +1,4 @@
-// The default story is AirGuard Airlines (a fictional airline, vertical `airlines`). The older packs stay selectable.
+// The shared airline is the default story (vertical `airlines`). The older packs stay selectable.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,6 +9,7 @@ import { createApp } from '../src/app.js';
 import { createMode } from '../src/mode.js';
 import { cast, storyOf, verticalIds, DEFAULT_VERTICAL } from '../src/cast.js';
 import { renderTalkTrackMarkdown } from '../src/talkTrack.js';
+import { AIRLINE, flightNumber, findRetiredNames } from '../src/brand/airlineBrand.js';
 
 const RETIRED = ['Fabrikam', 'Northwind', 'Contoso', 'Harbor', 'Vellum', 'Meridian Air', 'Meridian Journeys', 'Skyline Air', 'Tessera Travel', 'Alex Person', 'personal-agent', 'web-banking'];
 const BANKING_WORDS = /\b(bank|banking|checking|transfer|balance)\b/i;
@@ -25,11 +26,11 @@ async function withConfig(content, fn) {
   }
 }
 
-test('a fresh run with no config is AirGuard Airlines on the airlines vertical', () => withConfig(null, () => {
+test('a fresh run with no config uses the shared airline on the airlines vertical', () => withConfig(null, () => {
   assert.equal(DEFAULT_VERTICAL, 'airlines');
   assert.equal(verticalIds()[0], 'airlines');
   const c = cast();
-  assert.deepEqual([c.vertical, c.brand, c.personName, c.agentId, c.host, c.downstream], ['airlines', 'AirGuard Airlines', 'Emma Hartley', 'passenger-chat-agent', 'airguard', 'https://api.airguard.example']);
+  assert.deepEqual([c.vertical, c.brand, c.personName, c.agentId, c.host, c.downstream], ['airlines', AIRLINE.name, 'Emma Hartley', 'passenger-chat-agent', AIRLINE.host, `https://api.${AIRLINE.emailDomain}`]);
   assert.match(storyOf().captureStory, /^Emma Hartley asks passenger-chat-agent to check a booking\./);
 }));
 
@@ -40,8 +41,8 @@ test('the whole airline run (catalog, run, talk track, run record) carries no re
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const catalog = await (await fetch(`${base}/api/catalog`)).json();
-    assert.equal(catalog.story.brand, 'AirGuard Airlines');
-    assert.equal(catalog.persona.brand, 'AirGuard Airlines');
+    assert.equal(catalog.story.brand, AIRLINE.name);
+    assert.equal(catalog.persona.brand, AIRLINE.name);
     assert.equal(catalog.persona.name, 'Emma Hartley');
     const run = await (await fetch(`${base}/api/run`, { method: 'POST', headers: { origin: base } })).json();
     assert.equal(run.ok, true);
@@ -55,12 +56,15 @@ test('the whole airline run (catalog, run, talk track, run record) carries no re
     assert.equal(run.delegated.claims.sub, run.inbound.claims.sub);
     const rendered = JSON.stringify({ catalog, claims: [run.inbound.claims, run.actor.claims, run.delegated.claims], visibleToModel: run.visibleToModel, delta: run.delta, record, talk }) + renderTalkTrackMarkdown();
     for (const n of RETIRED) assert.ok(!rendered.includes(n), `retired name ${n} in the airline run`);
+    assert.deepEqual(findRetiredNames(rendered), []);
+    assert.ok(run.visibleToModel[0].includes(flightNumber(214)), 'the booking uses the shared flight number');
+    assert.equal(run.delegated.claims.aud, `https://api.${AIRLINE.emailDomain}`);
     assert.ok(!BANKING_WORDS.test(rendered), `banking wording in the airline run: ${rendered.match(BANKING_WORDS)?.[0]}`);
   } finally { await new Promise((r) => server.close(r)); }
 }));
 
 test('the older packs still work when picked by config, each with its own brand', async () => {
-  for (const [vertical, brand] of [['banking', 'Fabrikam Bank'], ['healthcare', 'Contoso Health'], ['retail', 'Northwind Retail'], ['airlines', 'AirGuard Airlines']]) {
+  for (const [vertical, brand] of [['banking', 'Fabrikam Bank'], ['healthcare', 'Contoso Health'], ['retail', 'Northwind Retail'], ['airlines', AIRLINE.name]]) {
     await withConfig({ vertical }, () => {
       assert.equal(cast().vertical, vertical);
       assert.equal(storyOf().brand, brand);
@@ -93,7 +97,8 @@ test('a picked older pack drives the whole Mock world (story, catalog, run), and
         assert.equal(run.downstream.delegatedStatus, 200);
         assert.equal(run.downstream.inboundStatus, 401);
         const shown = JSON.stringify(run.visibleToModel);
-        for (const w of ['booking', 'AirGuard', 'Emma']) assert.ok(!shown.includes(w) && !JSON.stringify(catalog).includes(w), `${vertical}: airline leftover ${w}`);
+        for (const w of ['booking', AIRLINE.shortName, 'Emma']) assert.ok(!shown.includes(w) && !JSON.stringify(catalog).includes(w), `${vertical}: airline leftover ${w}`);
+        assert.deepEqual(findRetiredNames(`${shown} ${JSON.stringify(catalog)}`), []);
       } finally { await new Promise((r) => server.close(r)); }
     });
   }
@@ -109,7 +114,7 @@ test('an unknown or malformed vertical falls back to airlines and never crashes'
   for (const content of [{ vertical: 'mining' }, { vertical: 7 }, { vertical: '__proto__' }, { vertical: 'constructor' }, '{not json', {}]) {
     await withConfig(content, () => {
       assert.equal(cast().vertical, 'airlines');
-      assert.equal(storyOf().brand, 'AirGuard Airlines');
+      assert.equal(storyOf().brand, AIRLINE.name);
     });
   }
 });

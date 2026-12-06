@@ -7,6 +7,7 @@ import path from "node:path";
 import App, { MODE_LINES } from "../App.jsx";
 import { runObo, requestModeSwitch, getInfo } from "../lib/api.js";
 import { setJsonView } from "../components/JsonPane.jsx";
+import { AIRLINE, findRetiredNames } from "../../../server/src/brand/airlineBrand.js";
 
 vi.mock("../lib/api.js", () => ({
   getTalkTrack: vi.fn(async () => ({ talkTrack: [] })),
@@ -16,7 +17,7 @@ vi.mock("../lib/api.js", () => ({
     persona: { sub: "user.0042", clientId: "web-booking", inboundScope: "openid profile booking:read" },
     agent: { clientId: "passenger-chat-agent" }, exchanger: { clientId: "token-exchanger" },
     downstream: { aud: "https://api.downstream.invalid", acceptedScope: "booking:read refund:write" },
-    story: { vertical: "airlines", brand: "AirGuard Airlines", captureStory: "Emma Hartley asks passenger-chat-agent to check a booking." },
+    story: { vertical: "airlines", brand: AIRLINE.name, captureStory: "Emma Hartley asks passenger-chat-agent to check a booking." },
     steps: 7,
   })),
   getInfo: vi.fn(async () => ({ source: "mock", realAvailable: false, realReason: "Set PINGONE_*", banner: "B" })),
@@ -203,10 +204,11 @@ test("the lab version from /api/info reaches the TopMenu version button, and sta
   expect(screen.getByTestId("version")).toHaveTextContent("9.8.7");
 });
 
-test("the default story names AirGuard Airlines and no other brand", async () => {
+test("the default story names the shared airline and no other brand", async () => {
   render(<App />);
   const story = await screen.findByTestId("story");
-  expect(story).toHaveTextContent("AirGuard Airlines");
+  expect(story).toHaveTextContent(AIRLINE.name);
   expect(story).toHaveTextContent("Emma Hartley asks passenger-chat-agent to check a booking.");
+  expect(findRetiredNames(document.body.textContent)).toEqual([]);
   expect(document.body.textContent).not.toMatch(/Fabrikam|Northwind|Contoso|Meridian|bank|checking|transfer|balance/i);
 });

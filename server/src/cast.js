@@ -1,18 +1,23 @@
 // customer.config.json (optional, git-ignored) overrides the default cast. Read on every request so
 // an edit shows on reload. Only the cast values (and the vertical id) are read; everything else is ignored.
-// Values are cleaned text, never markup. The default story is AirGuard Airlines (a fictional airline,
-// vertical `airlines`); the banking, healthcare and retail packs stay selectable with "vertical".
+// Values are cleaned text, never markup. The shared airline brand supplies the default names, host and
+// booking; banking, healthcare and retail stay selectable with "vertical".
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanText } from './safety.js';
+import { AIRLINE, flightNumber } from './brand/airlineBrand.js';
 
 const DEFAULT_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../customer.config.json');
 const configFile = () => process.env.CUSTOMER_CONFIG || DEFAULT_FILE;
 
 export const DEFAULT_VERTICAL = 'airlines';
 const PACKS = JSON.parse(fs.readFileSync(new URL('../data/stories.json', import.meta.url), 'utf8')).verticals;
+const airlineCast = PACKS[AIRLINE.vertical].world.cast;
+Object.assign(airlineCast, { brand: AIRLINE.name, host: AIRLINE.host });
+const AIRLINE_BOOKING = `Your booking ${flightNumber(214)} to Lisbon departs 09:40 on 3 Dec.`;
+PACKS[AIRLINE.vertical].world.visibleToModel.unshift(AIRLINE_BOOKING);
 export const verticalIds = () => Object.keys(PACKS);
 // An unknown or missing vertical id falls back to the airline default; it never throws.
 const verticalOf = (v) => (typeof v === 'string' && Object.hasOwn(PACKS, v) ? v : DEFAULT_VERTICAL);
