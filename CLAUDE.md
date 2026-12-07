@@ -20,7 +20,7 @@ Follow the rulebook at `~/Development/STANDALONE-RULES.md`.
 
 ## Module map
 
-- `server/src/cast.js` — the Mock cast and the story packs (`server/data/stories.json`): the default vertical is `airlines` (AirGuard Airlines, a fictional airline); banking, healthcare and retail stay selectable; Real mode keeps its real scopes.
+- `server/src/cast.js` — the Mock cast and story packs (`server/data/stories.json`): the default vertical is `airlines`; the unchanged `server/src/brand/` package supplies PingAir Airlines, its mock host and booking flight number. Customer cast overrides keep winning; banking, healthcare and retail stay selectable; Real mode keeps its real scopes.
 - `server/src/obo.js` — the mock world: personas, the exchange, the downstream rules, revocation.
 - `server/src/jwt.js` — HS256 fixture signer/verifier (aud, act, scope checks).
 - `server/src/realPingOne.js` — the Real-mode tenant client (owner-configured): the settings check (`realConfigured`, `realHosts`) and the run that holds the netguard permit.
